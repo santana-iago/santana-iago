@@ -126,14 +126,14 @@ current:
   logo: assets/brands/ufcimg.svg
   logo_width: 44
   logo_height: 44
-- title: TMB Scan
-  category: FITNESS TECH
-  description: 'Building a real-world platform for a fitness business: assessments,
-    progress tracking, and reporting.'
+- title: Training Mind Body Ecosystem
+  category: TECHNICAL LEAD · DEVELOPER
+  description: I design and build the entire TMB ecosystem, from the public website
+    to TMB Scan and the client portal.
   generated_name: current-tmb-scan
-  logo: assets/illustrations/tmb-scan.png
-  logo_width: 42
-  logo_height: 42
+  logo: assets/brands/tmb.svg
+  logo_width: 68
+  logo_height: 16
   url: https://trainingmindbody.com
 - title: Custódio Veículos
   category: AUTOMOTIVE SALES

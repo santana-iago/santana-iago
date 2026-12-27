@@ -16,8 +16,10 @@ assets/brands/custodio-veiculos.svg
 assets/brands/hackatohm.svg
 assets/brands/inasim.svg
 assets/brands/iteam-symbol.svg
+assets/brands/tmb-dark.svg
 assets/brands/tmb-scan-dark.svg
 assets/brands/tmb-scan.svg
+assets/brands/tmb.svg
 assets/brands/ufcimg.svg
 assets/brands/usal-sello-dark.png
 assets/brands/usal-sello.png

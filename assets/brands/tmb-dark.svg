@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1866" height="408" viewBox="-21 -21 1866 408" role="img" aria-label="TMB"><title>TMB</title>
+<defs><linearGradient id="tmb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1824" y2="0"><stop offset="0" stop-color="#438BFF"/>
+    <stop offset=".27" stop-color="#55A6FF"/>
+    <stop offset=".5" stop-color="#6DBCFF"/>
+    <stop offset=".74" stop-color="#55A6FF"/>
+    <stop offset="1" stop-color="#438BFF"/></linearGradient></defs>
+<g fill="url(#tmb)"><path d="M0 0H635C676 0 701 12 727 41L883 212Q894 224 905 212L1056 41C1080 14 1106 0 1136 0C1171 0 1198 15 1219 45L1444 366H1310L1148 135Q1136 118 1122 134L929 335C910 355 878 355 859 335L658 111C638 88 614 76 582 76H94Q79 76 68 65Z"/>
+<path d="M117 366L280 133Q289 120 304 120H436L264 366Z"/>
+<path d="M329 366L478 153Q501 120 532 120H575Q603 120 620 141L624 146L470 366Z"/>
+<path d="M1244 0H1682C1750 0 1792 43 1792 99C1792 128 1780 154 1758 171C1799 185 1824 216 1824 259C1824 322 1776 366 1706 366H1500L1447 290H1694C1740 290 1740 221 1694 221H1399L1346 145H1662C1708 145 1708 76 1662 76H1297Z"/></g></svg>
