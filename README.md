@@ -88,7 +88,7 @@ Selected through UFCIMG's program, teaching algorithms, complexity, and data str
 Selected through UFCIMG's program, teaching programming fundamentals and problem solving in Python.
 
 ### [TMB Ecosystem](https://trainingmindbody.com)
-*DEVELOPER · TL*
+*DEVELOPER · TECHNICAL OWNER*
 
 Developed the full digital ecosystem and assessment platform that power a fitness company’s daily operations.
 
