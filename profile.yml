@@ -126,10 +126,10 @@ current:
   logo: assets/brands/ufcimg.svg
   logo_width: 44
   logo_height: 44
-- title: Training Mind Body Ecosystem
-  category: TECHNICAL LEAD · DEVELOPER
-  description: I design and build the entire TMB ecosystem, from the public website
-    to TMB Scan and the client portal.
+- title: TMB Ecosystem
+  category: DEVELOPER · TL
+  description: Developed the full digital ecosystem and assessment platform that
+    power a fitness company’s daily operations.
   generated_name: current-tmb-scan
   logo: assets/brands/tmb.svg
   logo_width: 68
