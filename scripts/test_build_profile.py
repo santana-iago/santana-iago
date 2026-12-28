@@ -6,8 +6,12 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from build_profile import (
+    generate_contact_card,
     generate_current_card,
+    generate_featured_card,
     generate_hero,
+    generate_readme,
+    generate_status_card,
     load_profile,
     responsive_picture,
     wrap_words,
@@ -15,6 +19,68 @@ from build_profile import (
 
 
 class ProfileRenderingTests(unittest.TestCase):
+    def test_each_status_has_its_own_destination_and_text(self):
+        profile = load_profile()
+        readme = generate_readme(profile)
+        self.assertLessEqual(sum(item["compact_width"] for item in profile["status"]), 590)
+        for i, item in enumerate(profile["status"]):
+            for theme in ("light", "dark"):
+                marker = f"#gh-{theme}-mode-only"
+                source = f"status-{i}-desktop-{theme}.svg{marker}"
+                anchor = readme[:readme.index(source)].rsplit("<a ", 1)[1].split(">")[0]
+                self.assertIn(f'href="{item.get("url", "")}{marker}"', anchor)
+                self.assertEqual('tabindex="-1"' in anchor, not item.get("url"))
+                for layout in ("desktop", "compact", "mobile"):
+                    with self.subTest(i=i, theme=theme, layout=layout):
+                        svg = ET.fromstring(generate_status_card(item, i, layout, theme))
+                        label, value = svg.findall("{*}text")
+                        self.assertEqual(label.text, item["label"])
+                        self.assertEqual(value.text, item["value"])
+                        arrow = svg.find("{*}path[@class='arrow']")
+                        self.assertEqual(arrow is not None, bool(item.get("url")))
+
+    def test_icons_share_an_axis_and_keep_clear_of_titles(self):
+        profile = load_profile()
+        for mobile in (False, True):
+            for theme in ("light", "dark"):
+                for section in ("contacts", "featured", "current"):
+                    for i, item in enumerate(profile[section]):
+                        with self.subTest(section=section, i=i, mobile=mobile, theme=theme):
+                            if section == "contacts":
+                                svg = ET.fromstring(generate_contact_card(item, mobile, theme))
+                                icon = svg.find("{*}rect[@rx='7']")
+                                title = svg.find("{*}text[@class='contact-label']")
+                                center_y = float(svg.get("height")) / 2
+                            else:
+                                if section == "featured":
+                                    svg = ET.fromstring(generate_featured_card(item, i, mobile, theme))
+                                else:
+                                    svg = ET.fromstring(generate_current_card(item, mobile, theme))
+                                icon, title = svg.find("{*}image"), svg.find("{*}text")
+                                self.assertEqual(icon.get("preserveAspectRatio"), "xMidYMid meet")
+                                center_y = 32 if mobile else 38
+                            x, y, w, h = (float(icon.get(k)) for k in ("x", "y", "width", "height"))
+                            self.assertEqual(x + w / 2, 38)
+                            self.assertEqual(y + h / 2, center_y)
+                            self.assertGreaterEqual(x, 0)
+                            self.assertLessEqual(x + w + 8, float(title.get("x")))
+
+    def test_featured_links_and_subtitles_match_the_accessible_readme(self):
+        profile = load_profile()
+        readme = generate_readme(profile)
+        for i, item in enumerate(profile["featured"]):
+            if item.get("url"):
+                self.assertIn(f'### [{item["title"]}]({item["url"]})', readme)
+            for mobile in (False, True):
+                for theme in ("light", "dark"):
+                    with self.subTest(i=i, mobile=mobile, theme=theme):
+                        svg = ET.fromstring(generate_featured_card(item, i, mobile, theme))
+                        arrow = svg.find("{*}path[@class='arrow']")
+                        self.assertEqual(arrow is not None, bool(item.get("url")))
+                        category = "category-mobile" if mobile else "category"
+                        spans = svg.findall(f"{{*}}text[@class='{category}']/{{*}}tspan")
+                        self.assertEqual([span.text for span in spans], [item["category"]])
+
     def test_picture_defaults_to_mobile_without_a_matching_source(self):
         for url in (
             None,

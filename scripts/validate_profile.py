@@ -33,7 +33,7 @@ def main() -> int:
     else:
         profile = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
 
-    for section in ("contacts", "featured", "current", "certifications"):
+    for section in ("status", "contacts", "featured", "current", "certifications"):
         for item in profile.get(section, []):
             asset = item.get("icon") or item.get("logo")
             if asset and not (ROOT / asset).exists():
@@ -48,7 +48,11 @@ def main() -> int:
             ROOT / f"docs/preview-desktop-{theme}.png",
             ROOT / f"docs/preview-mobile-{theme}.png",
         ]
-    picture_names = ["hero", "status", "featured-header", "current-header"]
+    picture_names = ["hero", "featured-header", "current-header"]
+    status_names = [f"status-{i}" for i, _ in enumerate(profile["status"])]
+    picture_names += status_names
+    for name, theme in product(status_names, ("light", "dark")):
+        required.append(GENERATED / f"{name}-compact-{theme}.svg")
     picture_names += [f'contact-{item["label"].lower()}' for item in profile.get("contacts", [])]
     picture_names += [f"featured-card-{i}" for i, _ in enumerate(profile.get("featured", []))]
     picture_names += [item.get("generated_name", f"current-{i}") for i, item in enumerate(profile.get("current", []))]
@@ -89,9 +93,14 @@ def main() -> int:
         fragment = f"#gh-{theme}-mode-only"
         desktop = re.escape(f"./assets/generated/{name}-desktop-{theme}.svg{fragment}")
         mobile = re.escape(f"./assets/generated/{name}-mobile-{theme}.svg{fragment}")
+        extra_source = ""
+        if name in status_names:
+            compact = re.escape(f"./assets/generated/{name}-compact-{theme}.svg{fragment}")
+            extra_source = rf'<source media="\(min-width: \d+px\)" srcset="{compact}">'
         pattern = (
             rf'<a (?:href="{fragment}" tabindex="-1"|href="(?:https?://|mailto:)[^"\n]+{fragment}")><picture>'
             rf'<source media="\(min-width: \d+px\)" srcset="{desktop}">'
+            rf'{extra_source}'
             rf'<img src="{mobile}" alt="[^"\n]*"></picture></a>'
         )
         if not re.search(pattern, readme):

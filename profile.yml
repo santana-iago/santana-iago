@@ -6,10 +6,14 @@ meta:
 status:
 - label: WORKING
   value: CTI Analyst @ iT.EAM
-- label: RESEARCHING
-  value: LLM Security
-- label: STUDYING
+  compact_width: 168
+- label: UNDERGRADUATE RESEARCHER
+  value: LLM Security @ UFCIMG
+  compact_width: 186
+- label: GRADUATING
   value: Computer Engineering @ UFCIMG
+  compact_width: 234
+  url: https://www.cefetmg.br/
 contacts:
 - label: LINKEDIN
   value: santana-iago
@@ -21,7 +25,8 @@ contacts:
   icon: assets/icons/email.svg
 featured:
 - title: CTI Analyst @ iT.EAM
-  category: CTI · THREAT HUNTING
+  category: CTI · DETECTION ENGINEERING
+  url: https://it-eam.com/
   description: Building detections, hunting threats, and turning cyber threat intelligence
     into practical security operations.
   logo: assets/brands/iteam-symbol.svg
