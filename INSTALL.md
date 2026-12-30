@@ -13,7 +13,7 @@ python scripts/build_profile.py
 python scripts/validate_profile.py
 ```
 
-The generator writes the README, SVGs under `assets/generated/`, four PNG previews under `docs/` and the file inventory. Edit the source and regenerate these files together. The [build workflow](.github/workflows/build-profile.yml) also runs the tests and rebuilds on pushes to main that change profile sources. Use **Actions → Build profile assets → Run workflow** for a manual rebuild.
+The generator writes the README, SVGs under `assets/generated/`, four PNG previews under `docs/` and the file inventory. Each SVG filename starts with a content hash so cached assets from an earlier update cannot replace a new card. Edit the source and regenerate these files together. The [build workflow](.github/workflows/build-profile.yml) also runs the tests and rebuilds on pushes to main that change profile sources. Use **Actions → Build profile assets → Run workflow** for a manual rebuild.
 
 ## Layout
 

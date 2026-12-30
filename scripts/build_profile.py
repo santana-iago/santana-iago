@@ -7,6 +7,7 @@ import html
 import io
 import re
 from functools import cache
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -482,7 +483,7 @@ def project_name(section: str, item: dict[str, Any], index: int) -> str:
 SECTIONS = (("featured", "Featured work", 3), ("current", "Other work", 2))
 
 
-def generate_readme(profile: dict[str, Any]) -> str:
+def generate_readme(profile: dict[str, Any], assets: dict[str, str] | None = None) -> str:
     meta = profile["meta"]
     lines = [
         '<div align="center">',
@@ -537,7 +538,7 @@ def generate_readme(profile: dict[str, Any]) -> str:
             lines += [f'### {title}', '']
             if item.get("lang"):
                 lang = esc(item["lang"])
-                lines += [f'<p lang="{lang}"><em>{esc(item["category"])}</em></p>', '',
+                lines += [f'*{item["category"]}*', '',
                           f'<p lang="{lang}">{esc(item["description"])}</p>', '']
             else:
                 lines += [f'*{item["category"]}*', '', item["description"], '']
@@ -546,7 +547,13 @@ def generate_readme(profile: dict[str, Any]) -> str:
         for item in profile["certifications"]:
             lines.append(f'- [{item["title"]}]({item["url"]}) — {item["subtitle"]} — **{item["status"]}**')
     lines += ['</details>', '', '<!-- Generated from profile.yml. Edit profile.yml, then run python scripts/build_profile.py. -->', '']
-    return "\n".join(lines)
+    # GitHub drops the query string when redirecting /raw/ to its CDN.
+    # Use immutable paths for different image bytes, including layout-only edits.
+    if assets is None:
+        assets = generate_assets(profile)
+    filenames = {path.split("-", 1)[1]: path for path in assets}
+    return re.sub(r'(?<=\./assets/generated/)[a-z0-9-]+\.svg',
+                  lambda match: filenames[match[0]], "\n".join(lines))
 
 
 def contact_label(item: dict[str, Any]) -> str:
@@ -662,12 +669,12 @@ def generate_assets(profile: dict[str, Any]) -> dict[str, str]:
                     if path in assets:
                         raise ValueError(f"Duplicate asset: {path}")
                     assets[path] = content
-    return assets
+    return {f"{sha256(svg.encode()).hexdigest()[:12]}-{path}": svg for path, svg in assets.items()}
 
 
 def save_generated(profile: dict[str, Any]) -> None:
     assets = generate_assets(profile)
-    readme = generate_readme(profile)
+    readme = generate_readme(profile, assets)
     GENERATED.mkdir(parents=True, exist_ok=True)
     for name, content in assets.items():
         (GENERATED / name).write_text(content, encoding="utf-8", newline="\n")

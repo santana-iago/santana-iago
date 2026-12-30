@@ -84,7 +84,7 @@ def main() -> int:
         error("README includes certifications although the section is disabled")
     if not profile.get("statistics") and ("statistics-header" in readme or "profile-summary-card-output/" in readme):
         error("README includes profile statistics although the section is disabled")
-    if readme != generate_readme(profile):
+    if readme != generate_readme(profile, assets):
         error("README is stale. Run python scripts/build_profile.py")
     references = re.findall(r'(?:src|srcset)="\./assets/generated/([^"]+)"', readme)
     if sorted(references) != sorted(assets):

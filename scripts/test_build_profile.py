@@ -155,6 +155,17 @@ class ProfileRenderingTests(unittest.TestCase):
         references = re.findall(r'(?:src|srcset)="\./assets/generated/([^"]+)"', generate_readme(profile))
         self.assertCountEqual(references, assets.keys())
 
+    def test_only_changed_images_get_new_addresses(self):
+        profile = load_profile()
+        before = generate_assets(profile)
+        profile["current"][-1]["description"] += " A new sentence."
+        after = generate_assets(profile)
+        changed = set(before) ^ set(after)
+        self.assertTrue(changed)
+        self.assertTrue(all("-current-6-" in name for name in changed))
+        self.assertTrue(set(before) & set(after))
+        self.assertEqual(len(before), len(after))
+
     def test_mobile_controls_are_big_enough_after_scaling(self):
         profile = load_profile()
         for layout, minimum in [("small", 238), ("mobile", 292), ("tablet", 378)]:

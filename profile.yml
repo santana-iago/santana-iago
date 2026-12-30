@@ -27,7 +27,8 @@ featured:
 - title: CTI Analyst @ iT.EAM
   category: CTI · DETECTION ENGINEERING
   url: https://it-eam.com/
-  description: I focus on CTI and detection engineering. I also work on threat hunting.
+  description: Building detections, hunting threats, and turning cyber threat intelligence
+    into practical security operations.
   logo: assets/brands/iteam-symbol.svg
   logo_width: 44
   logo_height: 44
@@ -45,7 +46,7 @@ featured:
   - LLM Security
   - Undergraduate Research
 - title: cybersecurity, defined.
-  category: CARREIRAS EM CIBERSEGURANÇA
+  category: CYBERSECURITY CAREERS
   lang: pt-BR
   description: Criei um guia pra comparar cargos e responsabilidades com base em vagas reais.
   logo: assets/illustrations/cybersecurity-defined-tree.svg
