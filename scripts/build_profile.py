@@ -17,18 +17,15 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = ROOT / "assets" / "generated"
-# GitHub leaves at most 685px for the article on a phone in landscape.
-# Two mobile cards must never fit side by side, even there.
-MOBILE_WIDTH = 344
-MOBILE_CONTACT_WIDTH = 114
+MOBILE_WIDTH = 336
 CARD_ICON_CENTER_X = 38
 RASTER_EMBED_MAX_SIZE = 144
 # Some mobile WebViews use a 980px layout viewport before applying zoom.
 DESKTOP_BREAKPOINT = 1024
 # At 1024px GitHub leaves 590px for the profile. The regular row needs 834px.
 WIDE_BREAKPOINT = 1270
-COMPACT_ROW_WIDTH = 588
 STATUS_DESKTOP_WIDTH = 278
+STATUS_MOBILE_WIDTH = 344
 DOCS = ROOT / "docs"
 
 THEMES = {
@@ -127,7 +124,7 @@ def _theme_rules(c: dict[str, str]) -> str:
 .status-value-mobile{{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:{c['text']}}}
 .contact-label{{font:600 9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.45px;fill:{c['label']}}}
 .contact-value{{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;fill:{c['text']}}}
-.contact-value-mobile{{font-size:12px;font-weight:600}}
+.contact-value-mobile{{font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:{c['text']}}}
 .ui{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:{c['text']}}}
 .section{{font-size:15px;font-weight:500;letter-spacing:-.1px}}
 .section-mobile{{font-size:18px;font-weight:600;letter-spacing:-.2px}}
@@ -167,9 +164,7 @@ def add_text(parts: list[str], x: float, y: float, value: str, cls: str, anchor:
 
 
 def add_multiline(parts: list[str], x: float, y: float, lines: list[str], cls: str, line_height: float) -> None:
-    # Longer labels keep the same baseline and size with tighter tracking.
-    tracking = ' style="letter-spacing:0.3px"' if cls.startswith("category") and any(len(s) > 27 for s in lines) else ""
-    parts.append(f'<text x="{x}" y="{y}" class="{cls}"{tracking}>')
+    parts.append(f'<text x="{x}" y="{y}" class="{cls}">')
     for i, line in enumerate(lines):
         parts.append(f'<tspan x="{x}" dy="{0 if i == 0 else line_height}">{esc(line)}</tspan>')
     parts.append("</text>")
@@ -230,7 +225,7 @@ def section_header(parts: list[str], title: str, width: int, mobile: bool) -> No
     add_line(parts, left, 43 if mobile else 35, right, 43 if mobile else 35)
 
 
-def generate_hero(profile: dict[str, Any], mobile: bool, theme: str, *, compact: bool = False) -> str:
+def generate_hero(profile: dict[str, Any], mobile: bool, theme: str) -> str:
     # Both lines are rendered in fonts that GitHub's real renderer substitutes per-OS
     # (e.g. Consolas/Courier New on Windows for the monospace stack, or a wider
     # Georgia fallback for the headline) — measurably wider than what the font used
@@ -238,12 +233,11 @@ def generate_hero(profile: dict[str, Any], mobile: bool, theme: str, *, compact:
     # from an actual overflow seen in a browser, not a local render), and both
     # lines wrap defensively instead of relying on an exact single-line fit.
     meta = profile["meta"]
-    introduction = f'{meta["name"]} · {meta["introduction"]}'
     if mobile:
         width = MOBILE_WIDTH
         headline_line_height, copy_line_height = 25, 18
         headline_lines = wrap_words(meta["headline"], max_chars=25)
-        copy_lines = wrap_words(introduction, max_chars=36)
+        copy_lines = wrap_words(meta["introduction"], max_chars=36)
         headline_y = 32
         copy_y = headline_y + headline_line_height * (len(headline_lines) - 1) + 23
         bottom_y = copy_y + copy_line_height * (len(copy_lines) - 1) + 16
@@ -254,21 +248,19 @@ def generate_hero(profile: dict[str, Any], mobile: bool, theme: str, *, compact:
         add_multiline(parts, 16, copy_y, copy_lines, "hero-copy-mobile", copy_line_height)
         add_line(parts, 16, bottom_y, width - 16, bottom_y)
         return svg_close(parts)
-    width = COMPACT_ROW_WIDTH if compact else 880
+    width = 880
     headline_line_height, copy_line_height = 34, 16
     headline_lines = wrap_words(meta["headline"], max_chars=50, max_lines=2)
-    copy_lines = wrap_words(introduction, max_chars=90, max_lines=2)
-    headline_y = 42 if compact else 58
-    copy_y = headline_y + headline_line_height * (len(headline_lines) - 1) + (24 if compact else 34)
+    copy_lines = wrap_words(meta["introduction"], max_chars=90, max_lines=2)
+    headline_y = 58
+    copy_y = headline_y + headline_line_height * (len(headline_lines) - 1) + 34
     bottom_y = copy_y + copy_line_height * (len(copy_lines) - 1) + 22
     height = bottom_y + 9
     parts = svg_open(width, height, theme)
-    if compact:
-        parts.append('<style>.hero-headline{font-size:22px}.hero-copy{font-size:12px}</style>')
-    add_line(parts, 2, 8, width - 2, 8)
-    add_multiline(parts, 5, headline_y, headline_lines, "hero-headline", headline_line_height)
+    add_line(parts, 2, 8, 878, 8)
+    add_multiline(parts, 2, headline_y, headline_lines, "hero-headline", headline_line_height)
     add_multiline(parts, 4, copy_y, copy_lines, "hero-copy", copy_line_height)
-    add_line(parts, 2, bottom_y, width - 2, bottom_y)
+    add_line(parts, 2, bottom_y, 878, bottom_y)
     return svg_close(parts)
 
 
@@ -276,15 +268,17 @@ def generate_status_card(item: dict[str, Any], index: int, layout: str, theme: s
     """Keep each status independently linkable in the rendered README."""
     compact = layout == "compact"
     mobile = layout == "mobile"
-    width = MOBILE_WIDTH if mobile else STATUS_DESKTOP_WIDTH
+    width = STATUS_MOBILE_WIDTH if mobile else STATUS_DESKTOP_WIDTH
     if compact:
         width = item["compact_width"]
-    height = 49 if mobile else 72
+    height = 64 if mobile else 72
     parts = svg_open(width, height, theme)
     if mobile:
-        add_text(parts, 16, 14, item["label"], "status-label")
-        add_text(parts, 16, 35, item["value"], "status-value-mobile")
-        add_line(parts, 16, height - 1, width - 16, height - 1)
+        if index == 0:
+            add_line(parts, 18, 2, width - 18, 2)
+        add_text(parts, 18, 25, item["label"], "status-label")
+        add_text(parts, 18, 50, item["value"], "status-value-mobile")
+        add_line(parts, 18, height - 2, width - 18, height - 2)
     else:
         if compact:
             parts.append('<style>.status-value{font-size:12px}</style>')
@@ -301,11 +295,13 @@ def generate_status_card(item: dict[str, Any], index: int, layout: str, theme: s
 
 
 def generate_contact_card(item: dict[str, Any], mobile: bool, theme: str) -> str:
-    # Keep two independent tap targets on one row even in a 238px article.
-    width, height = (MOBILE_CONTACT_WIDTH, 48) if mobile else (265, 76)
+    # Desktop is narrower than before (280 -> 265) so 3 cards reliably share one
+    # row without an HTML width attribute (see responsive_picture). The
+    # value wraps defensively instead of assuming it always fits one line.
+    width, height = (MOBILE_WIDTH, 78) if mobile else (265, 76)
     parts = svg_open(width, height, theme, surface=False)
     parts.append(f'<rect class="card-bg card-border" x=".5" y=".5" width="{width-1}" height="{height-1}" rx="10"/>')
-    cx, cy = (20 if mobile else CARD_ICON_CENTER_X), height / 2
+    cx, cy = CARD_ICON_CENTER_X, height / 2
     label = item["label"].upper()
     if label == "LINKEDIN":
         parts.append(f'<rect x="{cx-14}" y="{cy-14}" width="28" height="28" rx="7" fill="#0A66C2"/>')
@@ -313,14 +309,10 @@ def generate_contact_card(item: dict[str, Any], mobile: bool, theme: str) -> str
     else:
         parts.append(f'<rect class="icon-disc" x="{cx-14}" y="{cy-14}" width="28" height="28" rx="7"/>')
         add_image(parts, cx-8, cy-8, 16, 16, item["icon"], theme)
-    if mobile:
-        add_text(parts, 42, cy + 4, item["label"], "ui contact-value-mobile")
-        add_arrow(parts, width - 12, cy)
-        return svg_close(parts)
     text_x = cx + 26
     add_text(parts, text_x, cy-9, label, "contact-label")
-    value_cls = "contact-value"
-    value_lines = wrap_words(item["value"], max_chars=22, max_lines=2)
+    value_cls = "contact-value-mobile" if mobile else "contact-value"
+    value_lines = wrap_words(item["value"], max_chars=30 if mobile else 22, max_lines=2)
     if len(value_lines) == 1:
         add_text(parts, text_x, cy+14, value_lines[0], value_cls)
     else:
@@ -366,7 +358,7 @@ def generate_featured(profile: dict[str, Any], mobile: bool, theme: str) -> str:
 def mobile_project_row(item: dict[str, Any], theme: str) -> tuple[int, list[str]]:
     parts: list[str] = []
     title_lines = item.get("title_lines") or wrap_words(item["title"], 26)
-    category_lines = wrap_words(item["category"], 42)
+    category_lines = wrap_words(item["category"], 40)
     description_lines = wrap_words(item["description"], 40)
     title_y = 37 if len(title_lines) == 1 else 28
     category_y = max(69, title_y + 20 * (len(title_lines) - 1) + 21)
@@ -380,43 +372,6 @@ def mobile_project_row(item: dict[str, Any], theme: str) -> tuple[int, list[str]
         add_arrow(parts, MOBILE_WIDTH - 20, 24)
     add_line(parts, 16, bottom, MOBILE_WIDTH - 16, bottom)
     return bottom + 6, parts
-
-
-def compact_category(label: str, limit: int) -> list[str]:
-    """Break at an existing separator before splitting a phrase."""
-    if len(label) > limit and " · " in label:
-        left, right = label.rsplit(" · ", 1)
-        return wrap_words(left, limit) + wrap_words(right, limit)
-    return wrap_words(label, limit)
-
-
-def compact_project_row(items: list[dict[str, Any]], theme: str, *, featured: bool) -> list[str]:
-    """Fit a full row in GitHub's narrow desktop column with independent links."""
-    width = COMPACT_ROW_WIDTH // (3 if featured else 2)
-    titles = [item.get("title_lines") or wrap_words(item["title"], 22) for item in items]
-    categories = [compact_category(item["category"], 22 if featured else 36) for item in items]
-    descriptions = [wrap_words(item["description"], 26 if featured else 40) for item in items]
-    # Put the icon above the title in three columns and beside it in two.
-    title_x, title_y = (14, 75) if featured else (80, 27)
-    category_y = title_y + 17 * (max(map(len, titles)) - 1) + 22
-    if not featured:
-        category_y = max(69, category_y)
-    description_y = category_y + 13 * (max(map(len, categories)) - 1) + 22
-    height = description_y + 16 * max(map(len, descriptions))
-    cards = []
-    for i, item in enumerate(items):
-        parts = svg_open(width, height, theme)
-        add_project_logo(parts, item, theme, y=-5)
-        add_multiline(parts, title_x, title_y, titles[i], "ui title", 17)
-        add_multiline(parts, 14, category_y, categories[i], "category", 13)
-        add_multiline(parts, 14, description_y, descriptions[i], "ui description", 16)
-        if item.get("url"):
-            add_arrow(parts, width - 18, 18)
-        add_line(parts, 0, height - 1, width, height - 1)
-        if i + 1 < len(items):
-            add_line(parts, width - 1, 0, width - 1, height - 1, True)
-        cards.append(svg_close(parts))
-    return cards
 
 
 def generate_featured_card(item: dict[str, Any], index: int, mobile: bool, theme: str) -> str:
@@ -484,7 +439,7 @@ def generate_current_card(
     # of the short-titled one looking shorter/emptier than its neighbor.
     effective_title_lines = max(len(title_lines), row_title_lines)
     category_y = 54 if effective_title_lines == 1 else 31 + 16 + 23
-    category_lines = item.get("category_lines") or wrap_words(item["category"], 42, 2)
+    category_lines = item.get("category_lines") or wrap_words(item["category"], 38, 2)
     desc_y = category_y + 11 * len(category_lines) + 11
     desc_lines = _current_description_lines_desktop(item)
     desc_line_height = 15
@@ -533,8 +488,8 @@ def generate_cert_card(item: dict[str, Any], mobile: bool, theme: str) -> str:
     return svg_close(parts)
 
 
-def generate_header(title: str, mobile: bool, theme: str, *, compact: bool = False) -> str:
-    width = MOBILE_WIDTH if mobile else (COMPACT_ROW_WIDTH if compact else 880)
+def generate_header(title: str, mobile: bool, theme: str) -> str:
+    width = MOBILE_WIDTH if mobile else 880
     height = 52 if mobile else 42
     parts = svg_open(width, height, theme)
     section_header(parts, title, width, mobile)
@@ -571,7 +526,6 @@ def responsive_picture(name: str, alt: str, url: str | None = None, *, compact: 
 
 
 def generate_readme(profile: dict[str, Any]) -> str:
-    meta = profile["meta"]
     status_pictures = [
         responsive_picture(
             f"status-{i}", f'{item["label"].title()} — {item["value"].replace(" @ ", " at ")}',
@@ -581,29 +535,31 @@ def generate_readme(profile: dict[str, Any]) -> str:
     ]
     lines: list[str] = [
         '<div align="center">',
-        responsive_picture("hero", f'{meta["name"]}. {meta["headline"]} {meta["introduction"]}', compact=True),
+        responsive_picture("hero", "Iago Santana. Investigating threats. Solving real problems."),
         '<div align="center">' + "".join(status_pictures) + '</div>',
         '</div>',
+        '',
+        '<br>',
         '',
         '<p align="center">',
     ]
 
     contact_pictures = [
-        responsive_picture(f'contact-{item["label"].lower()}', f'{item["label"]} — {item["value"]}', item["url"])
+        responsive_picture(f'contact-{item["label"].lower()}', item["label"].title(), item["url"])
         for item in profile["contacts"]
     ]
-    lines.append("&#8194;".join(contact_pictures))
-    lines.extend(['</p>', '', '<div align="center">', responsive_picture("featured-header", "Featured work.", compact=True), '<p align="center">'])
+    lines.append("&#8195;&#8195;".join(contact_pictures))
+    lines.extend(['</p>', '', '<div align="center">', responsive_picture("featured-header", "Featured work."), '<p align="center">'])
     featured_pictures = [
-        responsive_picture(f"featured-card-{item_index}", item["title"], item.get("url"), compact=True)
+        responsive_picture(f"featured-card-{item_index}", item["title"], item.get("url"))
         for item_index, item in enumerate(profile["featured"])
     ]
     lines.append("".join(featured_pictures))
     lines.extend(['</p>', '</div>', ''])
 
-    lines.extend(['<div align="center">', responsive_picture("current-header", "Other work.", compact=True)])
+    lines.extend(['<div align="center">', responsive_picture("current-header", "Other work.")])
     current_pictures = [
-        responsive_picture(item.get("generated_name", f"current-{item_index}"), item["title"], item.get("url"), compact=True)
+        responsive_picture(item.get("generated_name", f"current-{item_index}"), item["title"], item.get("url"))
         for item_index, item in enumerate(profile["current"])
     ]
     for row_start in range(0, len(current_pictures), 2):
@@ -630,27 +586,12 @@ def generate_readme(profile: dict[str, Any]) -> str:
         '<details>',
         '<summary>Accessible text version</summary>',
         '',
-        f'## {meta["name"]}',
-        '',
-        meta["headline"],
-        '',
-        meta["introduction"],
-        '',
     ])
-    for item in profile["status"]:
-        value = item["value"]
-        if item.get("url"):
-            value = f'[{value}]({item["url"]})'
-        lines.append(f'- **{item["label"].capitalize()}** · {value}')
-    lines += ['', ' · '.join(f'[{item["label"]} ({item["value"]})]({item["url"]})'
-                            for item in profile["contacts"]), '']
     for heading, section in (("Featured work", "featured"), ("Other work", "current")):
         lines.append(f"## {heading}")
         for item in profile[section]:
             title = f'[{item["title"]}]({item["url"]})' if item.get("url") else item["title"]
             lines += [f'### {title}', f'*{item["category"]}*', '', item["description"], '']
-            if item.get("courses"):
-                lines += [' · '.join(item["courses"]), '']
     if profile.get("certifications"):
         lines.append("## Certifications I'm pursuing")
         for item in profile["certifications"]:
@@ -762,14 +703,8 @@ def generate_previews(profile: dict[str, Any]) -> None:
         ]
         for i, item in enumerate(profile["status"]):
             mobile.append(render_svg_string(generate_status_card(item, i, "mobile", theme), MOBILE_WIDTH, bg))
-        gap = 8
-        contact_width = MOBILE_CONTACT_WIDTH
-        row = Image.new("RGB", (MOBILE_WIDTH, 48), bg)
-        start = (MOBILE_WIDTH - (len(profile["contacts"]) * (contact_width + gap) - gap)) // 2
-        for i, item in enumerate(profile["contacts"]):
-            contact = render_svg_string(generate_contact_card(item, True, theme), contact_width, bg)
-            row.paste(contact, (start + i * (contact_width + gap), 0))
-        mobile.append(row)
+        for item in profile["contacts"]:
+            mobile.append(render_svg_string(generate_contact_card(item, True, theme), MOBILE_WIDTH, bg))
         mobile.append(render_svg_string(generate_header("featured work", True, theme), MOBILE_WIDTH, bg))
         for i, item in enumerate(profile["featured"]):
             mobile.append(render_svg_string(generate_featured_card(item, i, True, theme), MOBILE_WIDTH, bg))
@@ -803,21 +738,6 @@ def save_generated(profile: dict[str, Any]) -> None:
         for i, item in enumerate(profile["status"]):
             svg = generate_status_card(item, i, layout, theme)
             (GENERATED / f"status-{i}-{layout}-{theme}.svg").write_text(svg, encoding="utf-8", newline="\n")
-    for theme in THEMES:
-        for name, svg in (
-            ("hero", generate_hero(profile, False, theme, compact=True)),
-            ("featured-header", generate_header("featured work", False, theme, compact=True)),
-            ("current-header", generate_header("other work", False, theme, compact=True)),
-        ):
-            (GENERATED / f"{name}-compact-{theme}.svg").write_text(svg, encoding="utf-8", newline="\n")
-        for section, columns in (("featured", 3), ("current", 2)):
-            for start in range(0, len(profile[section]), columns):
-                items = profile[section][start:start + columns]
-                cards = compact_project_row(items, theme, featured=section == "featured")
-                for i, svg in enumerate(cards, start):
-                    name = (f"featured-card-{i}" if section == "featured"
-                            else profile[section][i].get("generated_name", f"current-{i}"))
-                    (GENERATED / f"{name}-compact-{theme}.svg").write_text(svg, encoding="utf-8", newline="\n")
     for (mobile, layout), theme in product(((False, "desktop"), (True, "mobile")), THEMES):
         suffix = f"-{layout}-{theme}.svg"
         outputs = {

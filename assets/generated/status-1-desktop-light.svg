@@ -15,7 +15,7 @@
 .status-value-mobile{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#1f2328}
 .contact-label{font:600 9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.45px;fill:#656d76}
 .contact-value{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#1f2328}
-.contact-value-mobile{font-size:12px;font-weight:600}
+.contact-value-mobile{font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#1f2328}
 .ui{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#1f2328}
 .section{font-size:15px;font-weight:500;letter-spacing:-.1px}
 .section-mobile{font-size:18px;font-weight:600;letter-spacing:-.2px}
@@ -31,4 +31,4 @@
 .cert-subtitle{font-size:10.5px;font-weight:400;fill:#57606a}
 .cert-subtitle-mobile{font-size:11px;font-weight:400;fill:#57606a}
 .cert-status{font:700 7.4px ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;letter-spacing:1.4px;fill:#656d76}
-</style><rect class="surface" width="278" height="72"/><line class="line" x1="0" y1="0.5" x2="278" y2="0.5"/><line class="line" x1="0.5" y1="16" x2="0.5" y2="56"/><text x="14" y="28" class="status-label">RESEARCH</text><text x="14" y="49" class="status-value">LLM Security @ UFCIMG</text><line class="line" x1="0" y1="71.5" x2="278" y2="71.5"/></svg>
+</style><rect class="surface" width="278" height="72"/><line class="line" x1="0" y1="0.5" x2="278" y2="0.5"/><line class="line" x1="0.5" y1="16" x2="0.5" y2="56"/><text x="14" y="28" class="status-label">UNDERGRADUATE RESEARCHER</text><text x="14" y="49" class="status-value">LLM Security @ UFCIMG</text><line class="line" x1="0" y1="71.5" x2="278" y2="71.5"/></svg>

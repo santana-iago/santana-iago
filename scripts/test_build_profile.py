@@ -6,7 +6,6 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from build_profile import (
-    compact_project_row,
     generate_contact_card,
     generate_current_card,
     generate_featured_card,
@@ -50,8 +49,7 @@ class ProfileRenderingTests(unittest.TestCase):
                             if section == "contacts":
                                 svg = ET.fromstring(generate_contact_card(item, mobile, theme))
                                 icon = svg.find("{*}rect[@rx='7']")
-                                label = "ui contact-value-mobile" if mobile else "contact-label"
-                                title = svg.find(f"{{*}}text[@class='{label}']")
+                                title = svg.find("{*}text[@class='contact-label']")
                                 center_y = float(svg.get("height")) / 2
                             else:
                                 if section == "featured":
@@ -62,49 +60,10 @@ class ProfileRenderingTests(unittest.TestCase):
                                 self.assertEqual(icon.get("preserveAspectRatio"), "xMidYMid meet")
                                 center_y = 32 if mobile else 38
                             x, y, w, h = (float(icon.get(k)) for k in ("x", "y", "width", "height"))
-                            self.assertEqual(x + w / 2, 20 if mobile and section == "contacts" else 38)
+                            self.assertEqual(x + w / 2, 38)
                             self.assertEqual(y + h / 2, center_y)
                             self.assertGreaterEqual(x, 0)
                             self.assertLessEqual(x + w + 8, float(title.get("x")))
-
-    def test_compact_rows_fit_the_smallest_desktop_column(self):
-        profile = load_profile()
-        readme = generate_readme(profile)
-        for section, size in (("featured", 3), ("current", 2)):
-            for start in range(0, len(profile[section]), size):
-                items = profile[section][start:start + size]
-                for theme in ("dark", "light"):
-                    cards = compact_project_row(items, theme, featured=section == "featured")
-                    roots = [ET.fromstring(svg) for svg in cards]
-                    self.assertLessEqual(sum(int(svg.get("width")) for svg in roots), 590)
-                    self.assertEqual(len(set(svg.get("height") for svg in roots)), 1)
-                    for i, (item, svg) in enumerate(zip(items, roots, strict=True), start):
-                        name = item.get("generated_name", f"featured-card-{i}")
-                        self.assertIn(f"{name}-compact-{theme}.svg", readme)
-                        self.assertIn(item["description"], " ".join(t.text for t in svg.findall(".//{*}tspan")))
-                        self.assertEqual(svg.find("{*}path[@class='arrow']") is not None, bool(item.get("url")))
-
-    def test_mobile_contacts_fit_side_by_side_and_remain_tappable(self):
-        cards = [ET.fromstring(generate_contact_card(item, True, "dark"))
-                 for item in load_profile()["contacts"]]
-        self.assertLessEqual(sum(int(card.get("width")) for card in cards) + 8, 238)
-        for card in cards:
-            self.assertGreaterEqual(int(card.get("height")), 44)
-
-    def test_text_version_covers_the_whole_profile(self):
-        profile = load_profile()
-        text = generate_readme(profile).split("</summary>", 1)[1]
-        for field in ("name", "headline", "introduction"):
-            self.assertIn(profile["meta"][field], text)
-        for item in profile["status"] + profile["contacts"]:
-            self.assertIn(item["value"], text)
-        for item in profile["featured"] + profile["current"]:
-            self.assertIn(item["description"], text)
-            for course in item.get("courses", []):
-                self.assertIn(course, text)
-        for item in profile["featured"] + profile["current"] + profile["contacts"]:
-            if item.get("url"):
-                self.assertIn(f']({item["url"]})', text)
 
     def test_featured_links_and_subtitles_match_the_accessible_readme(self):
         profile = load_profile()

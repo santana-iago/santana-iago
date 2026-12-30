@@ -1,7 +1,10 @@
 # Accessibility
 
-The profile uses the same data for the visual cards and the expandable **Accessible text version**. The text includes the introduction, work, education, contact links, projects and both teaching assignments.
+The visual profile uses responsive SVG sections with separate desktop and mobile compositions. The root README also contains a collapsible text version with semantic headings, descriptions and links so that the content remains selectable, searchable and accessible without relying only on images.
 
-GitHub selects the light or dark artwork. Narrow screens use a single column with separate LinkedIn and email buttons. The compact desktop layout keeps all three featured projects on one row and groups other projects in pairs. The wide layout keeps the original card sizes.
+Every visual section has descriptive alternative text. Logos are decorative within the generated artwork; the corresponding project names and descriptions are repeated in the accessible text version.
 
-Open the text version to copy an address, follow a project link or read the profile with your own font and zoom settings.
+
+## Color schemes
+
+The generated SVGs use separate fixed palettes for light and dark. GitHub selects the appropriate palette for the page. Brand marks use dedicated dark variants where additional contrast is required. The mobile fallback uses larger type and project descriptions that wrap across the card.

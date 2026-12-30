@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="344" height="119" viewBox="0 0 344 119"><style>
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="137" viewBox="0 0 336 137"><style>
 .surface{fill:#ffffff}
 .card-bg{fill:#f6f8fa}
 .card-border{stroke:#d0d7de}
@@ -15,7 +15,7 @@
 .status-value-mobile{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#1f2328}
 .contact-label{font:600 9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.45px;fill:#656d76}
 .contact-value{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#1f2328}
-.contact-value-mobile{font-size:12px;font-weight:600}
+.contact-value-mobile{font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#1f2328}
 .ui{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#1f2328}
 .section{font-size:15px;font-weight:500;letter-spacing:-.1px}
 .section-mobile{font-size:18px;font-weight:600;letter-spacing:-.2px}
@@ -31,4 +31,4 @@
 .cert-subtitle{font-size:10.5px;font-weight:400;fill:#57606a}
 .cert-subtitle-mobile{font-size:11px;font-weight:400;fill:#57606a}
 .cert-status{font:700 7.4px ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;letter-spacing:1.4px;fill:#656d76}
-</style><rect class="surface" width="344" height="119"/><line class="line" x1="16" y1="4" x2="328" y2="4"/><text x="16" y="32" class="hero-headline-mobile"><tspan x="16" dy="0">Investigating threats.</tspan><tspan x="16" dy="25">Solving real problems.</tspan></text><text x="16" y="80" class="hero-copy-mobile"><tspan x="16" dy="0">Iago Santana · Threat intelligence</tspan><tspan x="16" dy="18">and LLM security research</tspan></text><line class="line" x1="16" y1="114" x2="328" y2="114"/></svg>
+</style><rect class="surface" width="336" height="137"/><line class="line" x1="16" y1="4" x2="320" y2="4"/><text x="16" y="32" class="hero-headline-mobile"><tspan x="16" dy="0">Investigating threats.</tspan><tspan x="16" dy="25">Solving real problems.</tspan></text><text x="16" y="80" class="hero-copy-mobile"><tspan x="16" dy="0">CTI, Threat Hunting, Detection</tspan><tspan x="16" dy="18">Engineering, LLM Security research,</tspan><tspan x="16" dy="18">and practical software.</tspan></text><line class="line" x1="16" y1="132" x2="320" y2="132"/></svg>

@@ -15,7 +15,7 @@
 .status-value-mobile{font:500 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#f0f6fc}
 .contact-label{font:600 9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.45px;fill:#8b949e}
 .contact-value{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#f0f6fc}
-.contact-value-mobile{font-size:12px;font-weight:600}
+.contact-value-mobile{font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#f0f6fc}
 .ui{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#f0f6fc}
 .section{font-size:15px;font-weight:500;letter-spacing:-.1px}
 .section-mobile{font-size:18px;font-weight:600;letter-spacing:-.2px}

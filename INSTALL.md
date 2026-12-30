@@ -50,4 +50,4 @@ The README references only `assets/generated/`. The build replaces this director
 
 ## Appearance
 
-Each card has separate light and dark SVGs for desktop and mobile. GitHub selects the palette with its theme URL fragments. Within each palette, `<picture>` selects wide desktop, compact desktop or single-column artwork. The two contact links share a row on mobile.
+Each card has separate light and dark SVGs for desktop and mobile. GitHub selects the palette with its theme URL fragments. Within that palette, `<picture>` selects the desktop artwork on wide screens and falls back to the mobile artwork. The SVGs use fixed colors so clients can cache them without mixing palettes.
