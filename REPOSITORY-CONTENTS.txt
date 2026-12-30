@@ -63,6 +63,10 @@ assets/generated/current-campus-parking-desktop-dark.svg
 assets/generated/current-campus-parking-desktop-light.svg
 assets/generated/current-campus-parking-mobile-dark.svg
 assets/generated/current-campus-parking-mobile-light.svg
+assets/generated/current-criptoescape-desktop-dark.svg
+assets/generated/current-criptoescape-desktop-light.svg
+assets/generated/current-criptoescape-mobile-dark.svg
+assets/generated/current-criptoescape-mobile-light.svg
 assets/generated/current-header-desktop-dark.svg
 assets/generated/current-header-desktop-light.svg
 assets/generated/current-header-mobile-dark.svg
@@ -123,6 +127,7 @@ assets/icons/github-dark.svg
 assets/icons/github.svg
 assets/icons/linkedin.svg
 assets/illustrations/criptoescape-door.png
+assets/illustrations/cybersecurity-defined-tree.svg
 assets/illustrations/tmb-scan.png
 docs/preview-desktop-dark.png
 docs/preview-desktop-light.png
