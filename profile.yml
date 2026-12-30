@@ -45,21 +45,29 @@ featured:
   title_lines:
   - LLM Security
   - Undergraduate Research
+- title: cybersecurity, defined.
+  category: CYBERSECURITY CAREERS
+  description: Mapping cybersecurity roles by their responsibilities, with examples
+    from real job postings.
+  logo: assets/illustrations/cybersecurity-defined-tree.svg
+  logo_width: 44
+  logo_height: 44
+  url: https://cybersecurity-defined.pages.dev/
+  title_lines:
+  - cybersecurity,
+  - defined.
+current:
 - title: CriptoEscape
   category: CRYPTOGRAPHY EDUCATION
   description: Teaching cryptography through an interactive escape-room platform
     built around hands-on challenges.
+  generated_name: current-criptoescape
   logo: assets/illustrations/criptoescape-door.png
   logo_width: 44
   logo_height: 44
   url: https://criptoescape.com
-  description_max_lines: 4
-  description_max_chars: 42
-  title_lines:
-  - CriptoEscape
-  - Cryptography Education
-current:
 - title: Post-Quantum Cryptography Undergraduate Research
+  generated_name: current-0
   category: POST-QUANTUM RESEARCH
   description: Explored post-quantum cryptography, practical attacks, and the
     transition beyond classical public-key systems.
@@ -79,6 +87,9 @@ current:
   logo_height: 44
   url: https://github.com/santana-iago/hackatohm
 - title: Controlled Chemicals Management System
+  title_lines_desktop:
+  - Controlled Chemicals
+  - Management System
   category: FULL STACK · APPSEC
   description: Built and secured the system for all chemistry labs. It was deployed
     across all UFCIMG campuses.
