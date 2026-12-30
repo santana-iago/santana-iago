@@ -47,8 +47,8 @@ featured:
   - Undergraduate Research
 - title: cybersecurity, defined.
   category: CYBERSECURITY CAREERS
-  lang: pt-BR
-  description: Criei um guia pra comparar cargos e responsabilidades com base em vagas reais.
+  description: Built a guide to compare cybersecurity roles and responsibilities
+    using real job postings.
   logo: assets/illustrations/cybersecurity-defined-tree.svg
   logo_width: 44
   logo_height: 44
@@ -64,6 +64,8 @@ current:
   generated_name: current-criptoescape
   logo: assets/illustrations/criptoescape-icon.png
   logo_background: "#ffedc2"
+  logo_background_dark: "#242c36"
+  logo_padding: 2
   logo_width: 44
   logo_height: 44
   url: https://criptoescape.com

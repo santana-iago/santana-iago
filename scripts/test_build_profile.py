@@ -134,8 +134,12 @@ class ProfileRenderingTests(unittest.TestCase):
         visual, text = generate_readme(profile).split("</summary>")
         self.assertNotIn('href="#', visual)
         self.assertNotIn('tabindex=', visual)
-        self.assertIn('lang="pt-BR"', visual)
-        self.assertIn('lang="pt-BR"', text)
+        for card in profile["featured"] + profile["current"]:
+            language = card.get("lang", "en")
+            detail = html.escape(card["description"])
+            self.assertIn(f'{detail}" lang="{language}"', visual)
+            if "lang" in card:
+                self.assertIn(f'<p lang="{language}">{detail}</p>', text)
         for field in ("name", "headline", "introduction"):
             self.assertIn(profile["meta"][field], text)
             self.assertIn(html.escape(profile["meta"][field]), visual)
@@ -220,16 +224,25 @@ class ProfileRenderingTests(unittest.TestCase):
                 self.assertIn(f".surface{{fill:{color}}}", svg[0].text)
                 self.assertNotIn("prefers-color-scheme", svg[0].text)
 
-    def test_criptoescape_uses_the_square_app_icon(self):
+    def test_criptoescape_keeps_the_full_door_and_footprints_on_both_backgrounds(self):
         item = next(card for card in load_profile()["current"] if card["title"] == "CriptoEscape")
         with Image.open(ROOT / item["logo"]) as icon:
-            self.assertEqual(icon.width, icon.height)
-            self.assertGreaterEqual(icon.width, 2 * item["logo_width"])
-            self.assertLessEqual(icon.width, RASTER_EMBED_MAX_SIZE)
+            self.assertGreater(icon.height, 1.5 * icon.width)
+            self.assertGreaterEqual(icon.height, 2 * item["logo_height"])
+            self.assertLessEqual(icon.height, RASTER_EMBED_MAX_SIZE)
+        self.assertNotEqual(item["logo_background"], item["logo_background_dark"])
         for layout in (*BREAKPOINTS, "small"):
-            svg = ET.fromstring(project_row([item], layout, "dark", featured=False)[0])
-            logo = svg.find("{*}image")
-            self.assertEqual((logo.get("width"), logo.get("height")), ("44", "44"))
+            for theme in THEMES:
+                svg = ET.fromstring(project_row([item], layout, theme, featured=False)[0])
+                logo = svg.find("{*}image")
+                tile = svg.find("{*}rect[@rx]")
+                self.assertEqual((tile.get("width"), tile.get("height")), ("44", "44"))
+                self.assertEqual(logo.get("preserveAspectRatio"), "xMidYMid meet")
+                for axis, size in (("x", "width"), ("y", "height")):
+                    self.assertEqual(float(logo.get(axis)) - float(tile.get(axis)), 2)
+                    self.assertEqual(float(tile.get(size)) - float(logo.get(size)), 4)
+                key = "logo_background_dark" if theme == "dark" else "logo_background"
+                self.assertEqual(tile.get("fill"), item[key])
 
     def test_mobile_project_shows_full_description(self):
         profile = load_profile()

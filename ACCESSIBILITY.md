@@ -1,6 +1,6 @@
 # Accessibility
 
-The profile shows one image per card. The light and dark pictures share one text alternative with the project name, category and description. The second picture is decorative so screen readers do not repeat the card. The Brazilian Portuguese card uses `lang="pt-BR"`. Only cards with a destination are links. The image and text versions use the same URL, including the email address.
+The profile shows one image per card. The light and dark pictures share one text alternative with the project name, category and description. The second picture is decorative so screen readers do not repeat the card. Card descriptions default to English. Only cards with a destination are links. The image and text versions use the same URL, including the email address.
 
 **Accessible text version** opens with Enter or Space. It includes the introduction, status, contact links and all projects as selectable text with headings. Use it for text resizing, copying or reading without images. An SVG scales as a unit when zoomed.
 

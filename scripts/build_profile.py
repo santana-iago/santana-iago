@@ -193,10 +193,13 @@ def add_project_logo(
         height = item.get("logo_height_mobile", min(height, 44))
     center_y = 32 if mobile else 38
     left, top = x + CARD_ICON_CENTER_X - width / 2, y + center_y - height / 2
-    if item.get("logo_background"):
+    background = item.get(f"logo_background_{theme}", item.get("logo_background"))
+    if background:
         parts.append(f'<rect x="{left}" y="{top}" width="{width}" height="{height}" '
-                     f'rx="{min(width, height)/6:.2f}" fill="{esc(item["logo_background"])}"/>')
-    add_image(parts, left, top, width, height, item["logo"], theme)
+                     f'rx="{min(width, height)/6:.2f}" fill="{esc(background)}"/>')
+    padding = item.get("logo_padding", 0)
+    add_image(parts, left + padding, top + padding, width - 2 * padding, height - 2 * padding,
+              item["logo"], theme)
 
 
 def add_line(parts: list[str], x1: float, y1: float, x2: float, y2: float, soft: bool = False) -> None:
