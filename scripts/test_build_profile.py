@@ -2,13 +2,21 @@
 """Run with: python scripts/test_build_profile.py"""
 from __future__ import annotations
 
+import html
+import re
 import unittest
 import xml.etree.ElementTree as ET
 
 from build_profile import (
     generate_contact_card,
-    generate_current_card,
-    generate_featured_card,
+    BREAKPOINTS,
+    THEMES,
+    PHONE_WIDTHS,
+    SECTIONS,
+    generate_assets,
+    project_row,
+    project_name,
+    wrap_description,
     generate_hero,
     generate_readme,
     generate_status_card,
@@ -22,15 +30,11 @@ class ProfileRenderingTests(unittest.TestCase):
     def test_each_status_has_its_own_destination_and_text(self):
         profile = load_profile()
         readme = generate_readme(profile)
-        self.assertLessEqual(sum(item["compact_width"] for item in profile["status"]), 590)
+        self.assertLessEqual(sum(item["compact_width"] for item in profile["status"]), 570)
         for i, item in enumerate(profile["status"]):
             for theme in ("light", "dark"):
-                marker = f"#gh-{theme}-mode-only"
-                source = f"status-{i}-desktop-{theme}.svg{marker}"
-                anchor = readme[:readme.index(source)].rsplit("<a ", 1)[1].split(">")[0]
-                self.assertIn(f'href="{item.get("url", "")}{marker}"', anchor)
-                self.assertEqual('tabindex="-1"' in anchor, not item.get("url"))
-                for layout in ("desktop", "compact", "mobile"):
+                self.assertIn(f"status-{i}-desktop-{theme}.svg", readme)
+                for layout in (*BREAKPOINTS, "small"):
                     with self.subTest(i=i, theme=theme, layout=layout):
                         svg = ET.fromstring(generate_status_card(item, i, layout, theme))
                         label, value = svg.findall("{*}text")
@@ -52,10 +56,8 @@ class ProfileRenderingTests(unittest.TestCase):
                                 title = svg.find("{*}text[@class='contact-label']")
                                 center_y = float(svg.get("height")) / 2
                             else:
-                                if section == "featured":
-                                    svg = ET.fromstring(generate_featured_card(item, i, mobile, theme))
-                                else:
-                                    svg = ET.fromstring(generate_current_card(item, mobile, theme))
+                                layout = "mobile" if mobile else "desktop"
+                                svg = ET.fromstring(project_row([item], layout, theme, featured=section == "featured")[0])
                                 icon, title = svg.find("{*}image"), svg.find("{*}text")
                                 self.assertEqual(icon.get("preserveAspectRatio"), "xMidYMid meet")
                                 center_y = 32 if mobile else 38
@@ -65,42 +67,118 @@ class ProfileRenderingTests(unittest.TestCase):
                             self.assertGreaterEqual(x, 0)
                             self.assertLessEqual(x + w + 8, float(title.get("x")))
 
-    def test_featured_links_and_subtitles_match_the_accessible_readme(self):
+    def test_all_cards_have_complete_text_and_aligned_rows(self):
         profile = load_profile()
         readme = generate_readme(profile)
-        for i, item in enumerate(profile["featured"]):
-            if item.get("url"):
-                self.assertIn(f'### [{item["title"]}]({item["url"]})', readme)
-            for mobile in (False, True):
-                for theme in ("light", "dark"):
-                    with self.subTest(i=i, mobile=mobile, theme=theme):
-                        svg = ET.fromstring(generate_featured_card(item, i, mobile, theme))
-                        arrow = svg.find("{*}path[@class='arrow']")
-                        self.assertEqual(arrow is not None, bool(item.get("url")))
-                        category = "category-mobile" if mobile else "category"
-                        spans = svg.findall(f"{{*}}text[@class='{category}']/{{*}}tspan")
-                        self.assertEqual([span.text for span in spans], [item["category"]])
+        for section, _, columns in SECTIONS:
+            for start in range(0, len(profile[section]), columns):
+                items = profile[section][start:start + columns]
+                for layout in (*BREAKPOINTS, "small"):
+                    for theme in THEMES:
+                        row = project_row(items, layout, theme, featured=section == "featured")
+                        roots = [ET.fromstring(svg) for svg in row]
+                        if layout not in PHONE_WIDTHS:
+                            self.assertEqual(len({svg.get("height") for svg in roots}), 1)
+                            limit = 828 if layout == "desktop" else 570
+                            self.assertLessEqual(sum(int(svg.get("width")) for svg in roots), limit)
+                        for i, (item, svg) in enumerate(zip(items, roots, strict=True), start):
+                            with self.subTest(section=section, layout=layout, theme=theme, i=i):
+                                name = project_name(section, item, i)
+                                self.assertIn(f"{name}-{layout}-{theme}.svg", readme)
+                                texts = [" ".join(span.text for span in text) for text in svg.findall("{*}text")]
+                                self.assertEqual(texts, [item[k] for k in ("title", "category", "description")])
+                                arrow = svg.find("{*}path[@class='arrow']")
+                                self.assertEqual(arrow is not None, bool(item.get("url")))
+                                if item.get("url"):
+                                    self.assertIn(f'### [{item["title"]}]({item["url"]})', readme)
 
-    def test_picture_defaults_to_mobile_without_a_matching_source(self):
-        for url in (
-            None,
-            "https://example.com/project",
-        ):
-            markup = responsive_picture("current-0", "Project", url)
-            for theme in ("light", "dark"):
-                with self.subTest(url=url, theme=theme):
-                    marker = f"#gh-{theme}-mode-only"
-                    self.assertRegex(markup, rf'<img\s+src="[^"]+-mobile-{theme}\.svg{marker}"')
-                    self.assertRegex(markup, rf'<source\s+media="\(min-width: \d+px\)" srcset="[^"]+-desktop-{theme}\.svg{marker}"')
+    def test_picture_defaults_to_small_phone_and_orders_breakpoints(self):
+        markup = responsive_picture("current-0", "Project")
+        widths = [int(w) for w in re.findall(r"min-width: (\d+)px", markup)]
+        self.assertEqual(widths, sorted(list(BREAKPOINTS.values()) * 2, reverse=True))
+        self.assertIn('<img src="./assets/generated/current-0-small-light.svg"', markup)
+        for layout in (*BREAKPOINTS, "small"):
+            for theme in THEMES:
+                self.assertIn(f'current-0-{layout}-{theme}.svg', markup)
 
     def test_picture_only_links_to_a_page_when_a_destination_is_configured(self):
-        decorative = responsive_picture("current-0", "Project")
-        linked = responsive_picture("current-0", "Project", "https://example.com/project")
-        for theme in ("light", "dark"):
-            with self.subTest(theme=theme):
-                marker = f"#gh-{theme}-mode-only"
-                self.assertIn(f'<a href="{marker}" tabindex="-1"><picture>', decorative)
-                self.assertIn(f'<a href="https://example.com/project{marker}"><picture>', linked)
+        self.assertNotIn("<a ", responsive_picture("current-0", "Project"))
+        url = "https://example.com/?a=b&c=d#section"
+        linked = responsive_picture("current-0", 'Project "A"', url, lang="pt-BR")
+        self.assertEqual(linked.count("<a "), 1)
+        self.assertIn(f'href="{html.escape(url)}"', linked)
+        self.assertIn('alt="Project &quot;A&quot;" lang="pt-BR"', linked)
+
+    def test_accessible_text_and_alt_cover_the_profile(self):
+        profile = load_profile()
+        visual, text = generate_readme(profile).split("</summary>")
+        self.assertNotIn('href="#', visual)
+        self.assertNotIn('tabindex=', visual)
+        self.assertIn('lang="pt-BR"', visual)
+        self.assertIn('lang="pt-BR"', text)
+        for field in ("name", "headline", "introduction"):
+            self.assertIn(profile["meta"][field], text)
+            self.assertIn(html.escape(profile["meta"][field]), visual)
+        for group in ("status", "contacts", "featured", "current"):
+            for item in profile[group]:
+                detail = item.get("description") or item["value"]
+                self.assertIn(detail, html.unescape(text))
+                self.assertIn(html.escape(detail.replace(" @ ", " at ")), visual)
+                if item.get("url"):
+                    self.assertIn(f']({item["url"]})', text)
+                    self.assertEqual(visual.count(f'href="{html.escape(item["url"])}"'), 1)
+
+    def test_status_and_contact_rows_never_wrap_partway(self):
+        profile = load_profile()
+        for layout, available in (("compact", 570), ("desktop", 828)):
+            widths = [int(ET.fromstring(generate_status_card(item, i, layout, "dark")).get("width"))
+                      for i, item in enumerate(profile["status"])]
+            self.assertLessEqual(sum(widths), available)
+        for layout, available in [("small", 292), ("mobile", 378), ("tablet", 685)]:
+            self.assertGreater(PHONE_WIDTHS[layout] * 2, available)
+
+    def test_duplicate_contact_names_are_rejected(self):
+        profile = load_profile()
+        profile["contacts"].append(profile["contacts"][0])
+        with self.assertRaisesRegex(ValueError, "Contact labels"):
+            generate_assets(profile)
+
+    def test_duplicate_project_files_are_rejected(self):
+        profile = load_profile()
+        profile["current"][1]["generated_name"] = profile["current"][0]["generated_name"]
+        with self.assertRaisesRegex(ValueError, "Duplicate asset"):
+            generate_assets(profile)
+
+    def test_all_variants_are_used_once(self):
+        profile = load_profile()
+        assets = generate_assets(profile)
+        references = re.findall(r'(?:src|srcset)="\./assets/generated/([^"]+)"', generate_readme(profile))
+        self.assertCountEqual(references, assets.keys())
+
+    def test_mobile_controls_are_big_enough_after_scaling(self):
+        profile = load_profile()
+        for layout, minimum in [("small", 238), ("mobile", 292), ("tablet", 378)]:
+            width = PHONE_WIDTHS[layout]
+            scale = min(1, minimum / width)
+            cards = [generate_contact_card(item, True, "dark", width=width) for item in profile["contacts"]]
+            cards += [generate_status_card(item, i, layout, "dark") for i, item in enumerate(profile["status"])]
+            for card in cards:
+                svg = ET.fromstring(card)
+                self.assertEqual(int(svg.get("width")), width)
+                self.assertGreaterEqual(float(svg.get("height")) * scale, 44)
+
+    def test_text_contrast(self):
+        def luminance(color):
+            channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
+            return sum(a * b for a, b in zip(linear, (.2126, .7152, .0722)))
+        for theme, colors in THEMES.items():
+            for background in ("preview_bg", "card"):
+                for foreground in ("text", "muted", "label", "arrow"):
+                    dark, light = sorted(luminance(colors[key]) for key in (foreground, background))
+                    ratio = (light + .05) / (dark + .05)
+                    with self.subTest(theme=theme, background=background, foreground=foreground):
+                        self.assertGreaterEqual(ratio, 3 if foreground == "arrow" else 4.5)
 
     def test_hero_paints_its_own_background_with_a_fixed_palette(self):
         for theme, color in [("light", "#ffffff"), ("dark", "#0d1117")]:
@@ -117,7 +195,7 @@ class ProfileRenderingTests(unittest.TestCase):
             "Building a tool to monitor campus parking availability and help staff review "
             "occupancy across the car park throughout the day."
         )}
-        svg = ET.fromstring(generate_current_card(item, True, "light"))
+        svg = ET.fromstring(project_row([item], "mobile", "light", featured=False)[0])
         descriptions = svg.findall(".//{*}text[@class='ui description-mobile']/{*}tspan")
         self.assertEqual(" ".join(line.text for line in descriptions), item["description"])
 
@@ -129,7 +207,7 @@ class ProfileRenderingTests(unittest.TestCase):
         for mobile in (False, True):
             for theme in ("light", "dark"):
                 with self.subTest(mobile=mobile, theme=theme):
-                    svg = ET.fromstring(generate_current_card(item, mobile, theme))
+                    svg = ET.fromstring(project_row([item], "mobile" if mobile else "desktop", theme, featured=False)[0])
                     description_class = "ui description-mobile" if mobile else "ui description"
                     description = svg.find(f".//{{*}}text[@class='{description_class}']")
                     self.assertEqual(" ".join(line.text for line in description), item["description"])
@@ -139,6 +217,10 @@ class ProfileRenderingTests(unittest.TestCase):
 
 
 class WrapWordsTests(unittest.TestCase):
+    def test_rebalance_does_not_lose_words(self):
+        text = "One two three four"
+        self.assertEqual(wrap_description(text, 14), ["One two", "three four"])
+
     def test_short_text_fits_on_one_line(self):
         lines = wrap_words("Short line.", max_chars=35, max_lines=3)
         self.assertEqual(lines, ["Short line."])

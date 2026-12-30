@@ -6,13 +6,13 @@ meta:
 status:
 - label: WORKING
   value: CTI Analyst @ iT.EAM
-  compact_width: 168
+  compact_width: 160
 - label: RESEARCHING
   value: LLM Security @ UFCIMG
-  compact_width: 186
+  compact_width: 176
 - label: GRADUATING
   value: Computer Engineering @ UFCIMG
-  compact_width: 234
+  compact_width: 228
   url: https://www.cefetmg.br/
 contacts:
 - label: LINKEDIN
@@ -27,8 +27,7 @@ featured:
 - title: CTI Analyst @ iT.EAM
   category: CTI · DETECTION ENGINEERING
   url: https://it-eam.com/
-  description: Building detections, hunting threats, and turning cyber threat intelligence
-    into practical security operations.
+  description: I focus on CTI and detection engineering. I also work on threat hunting.
   logo: assets/brands/iteam-symbol.svg
   logo_width: 44
   logo_height: 44
@@ -46,10 +45,9 @@ featured:
   - LLM Security
   - Undergraduate Research
 - title: cybersecurity, defined.
-  category: CYBERSECURITY CAREERS
-  description: Designing a framework to help people explore cybersecurity careers,
-    grounded in industry research and real job postings.
-  description_max_chars: 42
+  category: CARREIRAS EM CIBERSEGURANÇA
+  lang: pt-BR
+  description: Criei um guia pra comparar cargos e responsabilidades com base em vagas reais.
   logo: assets/illustrations/cybersecurity-defined-tree.svg
   logo_width: 44
   logo_height: 44
@@ -80,8 +78,7 @@ current:
   - Undergraduate Research
 - title: HackatOhm 2026 Winner
   category: ELOGROUP CHALLENGE
-  description: Co-created Aptus, the winning solution for EloGroup’s challenge at UFCIMG’s
-    hackathon.
+  description: Led the team that won EloGroup’s challenge at UFCIMG’s hackathon with Aptus.
   generated_name: current-aptus
   logo: assets/brands/hackatohm.svg
   logo_width: 44
@@ -116,7 +113,6 @@ current:
   logo_height: 44
   logo_width_mobile: 44
   logo_height_mobile: 44
-  description_max_lines: 5
 - title: Algorithms & Data Structures I
   category: TEACHING ASSISTANT · UFCIMG
   description: Selected through UFCIMG's program, teaching algorithms, complexity,

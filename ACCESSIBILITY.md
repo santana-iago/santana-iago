@@ -1,10 +1,11 @@
 # Accessibility
 
-The visual profile uses responsive SVG sections with separate desktop and mobile compositions. The root README also contains a collapsible text version with semantic headings, descriptions and links so that the content remains selectable, searchable and accessible without relying only on images.
+The profile has one image per card. Each alternative includes the project name, category and description. The Brazilian Portuguese card uses `lang="pt-BR"`. Only cards with a destination are links. The image and text versions use the same URL, including the email address.
 
-Every visual section has descriptive alternative text. Logos are decorative within the generated artwork; the corresponding project names and descriptions are repeated in the accessible text version.
+**Accessible text version** opens with Enter or Space. It includes the introduction, status, contact links and all projects as selectable text with headings. Use it for text resizing, copying or reading without images. An SVG scales as a unit when zoomed.
 
+## Checks
 
-## Color schemes
+Run the tests in [INSTALL.md](INSTALL.md) after editing the content. They compare each rendered project against its source, check contrast for text and link arrows, and verify card alignment and minimum control height. The validator checks that each generated image has exactly one reference.
 
-The generated SVGs use separate fixed palettes for light and dark. GitHub selects the appropriate palette for the page. Brand marks use dedicated dark variants where additional contrast is required. The mobile fallback uses larger type and project descriptions that wrap across the card.
+On GitHub, check both color schemes and use Tab to move through the real links and the text disclosure. Check just below and above each width in `BREAKPOINTS`, including GitHub’s own sidebar change at 768 pixels. Verify that titles, labels, logos and arrows stay apart. Tests in a browser do not replace a screen reader session or testing in the native GitHub apps.

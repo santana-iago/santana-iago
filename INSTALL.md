@@ -1,53 +1,24 @@
-# Installation
+# Maintaining the profile
 
-## Publish the profile
+Edit [profile.yml](profile.yml). Keep the order of projects in `featured` and `current`. Use a stable, unique `generated_name` for new Other work cards. Omit `url` for work without a public destination. Use `lang: pt-BR` for Brazilian Portuguese copy.
 
-1. Extract the archive.
-2. Open the internal `santana-iago` directory.
-3. Upload **all files and directories inside it** to the public GitHub repository named `santana-iago`.
-4. Preserve the hidden `.github` directory.
-5. Open **Actions → Build profile assets → Run workflow**.
-6. Open **Actions → Generate profile summary cards → Run workflow**.
+## Build locally
 
-GitHub shows a profile README when a public repository has the same name as the account and contains a `README.md` in its root.
-
-## Edit the profile
-
-Edit `profile.yml`, not the generated SVG files or `README.md` directly. Then run:
+Use Python 3.12 with Cairo installed. Create a virtual environment outside the repository or use `.venv`.
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/test_build_profile.py
+python scripts/test_build_profile.py -v
 python scripts/build_profile.py
 python scripts/validate_profile.py
 ```
 
-The build generates:
+The generator writes the README, SVGs under `assets/generated/`, four PNG previews under `docs/` and the file inventory. Edit the source and regenerate these files together. The [build workflow](.github/workflows/build-profile.yml) also runs the tests and rebuilds on pushes to main that change profile sources. Use **Actions → Build profile assets → Run workflow** for a manual rebuild.
 
-- responsive desktop and mobile SVG sections;
-- the root `README.md`;
-- desktop and mobile PNG previews;
-- `REPOSITORY-CONTENTS.txt`.
+## Layout
 
-## Typography
+The three phone and tablet sizes use a single column. Two desktop sizes keep the featured projects in threes and Other work in pairs. The width limits in `scripts/build_profile.py` account for GitHub’s sidebar and README padding. The hero uses a Georgia-style serif. Other type comes from system UI and monospace fonts.
 
-The main statement uses a Georgia-style editorial serif. All remaining text uses a system UI stack: San Francisco on Apple devices, Segoe UI on Windows and Helvetica/Arial fallbacks elsewhere. No font files are included.
+Each picture serves one fixed-palette SVG for the selected width and browser color preference. The browser preference can differ from a manual GitHub theme. Clients without picture support get the small light image. Keep the width queries separate from GitHub's theme-only syntax. Combining them with the spaced GitHub theme marker can cause GitHub to discard the width condition.
 
-## Profile statistics
-
-The statistics workflow generates the `github_dark` summary card under:
-
-```text
-profile-summary-card-output/github_dark/0-profile-details.svg
-```
-
-The placeholder remains visible until the workflow finishes successfully.
-
-## Generated assets
-
-The README references only `assets/generated/`. The build replaces this directory atomically, so there are no legacy version folders or hidden placeholder assets.
-
-
-## Appearance
-
-Each card has separate light and dark SVGs for desktop and mobile. GitHub selects the palette with its theme URL fragments. Within that palette, `<picture>` selects the desktop artwork on wide screens and falls back to the mobile artwork. The SVGs use fixed colors so clients can cache them without mixing palettes.
+See [accessibility checks](ACCESSIBILITY.md) before publishing layout changes. The optional statistics workflow is separate from the profile build.

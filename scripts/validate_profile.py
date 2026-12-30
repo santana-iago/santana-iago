@@ -4,12 +4,13 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
-from itertools import product
 from pathlib import Path
 from urllib.parse import urlparse
 
 import yaml
 from PIL import Image
+
+from build_profile import generate_assets, generate_readme, load_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = ROOT / "assets" / "generated"
@@ -26,12 +27,12 @@ def warn(message: str) -> None:
 
 
 def main() -> int:
-    profile_path = ROOT / "profile.yml"
-    if not profile_path.exists():
-        error("profile.yml is missing")
-        profile = {}
-    else:
-        profile = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+    try:
+        profile = load_profile()
+        assets = generate_assets(profile)
+    except (ValueError, OSError, KeyError, yaml.YAMLError) as exc:
+        print(f"ERROR: Cannot build profile: {exc}", file=sys.stderr)
+        return 1
 
     for section in ("status", "contacts", "featured", "current", "certifications"):
         for item in profile.get(section, []):
@@ -48,27 +49,21 @@ def main() -> int:
             ROOT / f"docs/preview-desktop-{theme}.png",
             ROOT / f"docs/preview-mobile-{theme}.png",
         ]
-    picture_names = ["hero", "featured-header", "current-header"]
-    status_names = [f"status-{i}" for i, _ in enumerate(profile["status"])]
-    picture_names += status_names
-    for name, theme in product(status_names, ("light", "dark")):
-        required.append(GENERATED / f"{name}-compact-{theme}.svg")
-    picture_names += [f'contact-{item["label"].lower()}' for item in profile.get("contacts", [])]
-    picture_names += [f"featured-card-{i}" for i, _ in enumerate(profile.get("featured", []))]
-    picture_names += [item.get("generated_name", f"current-{i}") for i, item in enumerate(profile.get("current", []))]
-    if profile.get("certifications"):
-        picture_names += ["certifications-header"] + [f"cert-{i}" for i, _ in enumerate(profile["certifications"])]
-    if profile.get("statistics"):
-        picture_names.append("statistics-header")
-    for name, layout, theme in product(picture_names + ["featured"], ("desktop", "mobile"), ("light", "dark")):
-        required.append(GENERATED / f"{name}-{layout}-{theme}.svg")
+    required += [GENERATED / key for key in assets]
     for path in required:
         if not path.exists():
             error(f"Required file is missing: {path.relative_to(ROOT)}")
 
     for svg in GENERATED.glob("*.svg"):
         try:
-            ET.parse(svg)
+            content = svg.read_text(encoding="utf-8")
+            ET.fromstring(content)
+            if svg.name not in assets:
+                error(f"Unused generated asset: {svg.name}")
+            elif content != assets[svg.name]:
+                error(f"Stale generated asset: {svg.name}")
+            if "prefers-color-scheme" in content:
+                error(f"Generated SVG must have a fixed palette: {svg.name}")
         except ET.ParseError as exc:
             error(f"Invalid SVG {svg.relative_to(ROOT)}: {exc}")
 
@@ -89,29 +84,13 @@ def main() -> int:
         error("README includes certifications although the section is disabled")
     if not profile.get("statistics") and ("statistics-header" in readme or "profile-summary-card-output/" in readme):
         error("README includes profile statistics although the section is disabled")
-    for name, theme in product(picture_names, ("light", "dark")):
-        fragment = f"#gh-{theme}-mode-only"
-        desktop = re.escape(f"./assets/generated/{name}-desktop-{theme}.svg{fragment}")
-        mobile = re.escape(f"./assets/generated/{name}-mobile-{theme}.svg{fragment}")
-        extra_source = ""
-        if name in status_names:
-            compact = re.escape(f"./assets/generated/{name}-compact-{theme}.svg{fragment}")
-            extra_source = rf'<source media="\(min-width: \d+px\)" srcset="{compact}">'
-        pattern = (
-            rf'<a (?:href="{fragment}" tabindex="-1"|href="(?:https?://|mailto:)[^"\n]+{fragment}")><picture>'
-            rf'<source media="\(min-width: \d+px\)" srcset="{desktop}">'
-            rf'{extra_source}'
-            rf'<img src="{mobile}" alt="[^"\n]*"></picture></a>'
-        )
-        if not re.search(pattern, readme):
-            error(f"Missing matching desktop and mobile sources for {name} in the {theme} theme")
-
-    if "prefers-color-scheme" in readme:
-        error("README must leave color selection to GitHub's theme fragments")
-    for svg in GENERATED.glob("*.svg"):
-        content = svg.read_text(encoding="utf-8")
-        if "prefers-color-scheme" in content:
-            error(f"Generated SVG must have a fixed palette: {svg.relative_to(ROOT)}")
+    if readme != generate_readme(profile):
+        error("README is stale. Run python scripts/build_profile.py")
+    references = re.findall(r'(?:src|srcset)="\./assets/generated/([^"]+)"', readme)
+    if sorted(references) != sorted(assets):
+        error("Expected one README reference per generated image")
+    if re.search(r'<a href="#|<img [^>]*alt=""', readme):
+        error("Empty link destination or image alternative")
 
     legacy = [p for p in (ROOT / "assets").glob("generated-v*") if p.is_dir()]
     if legacy:
