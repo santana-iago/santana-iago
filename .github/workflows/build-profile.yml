@@ -10,6 +10,7 @@ on:
       - "scripts/**"
       - "assets/brands/**"
       - "assets/icons/**"
+      - "assets/illustrations/**"
       - "requirements.txt"
 
 permissions:

@@ -14,6 +14,7 @@ from build_profile import (
     BREAKPOINTS,
     THEMES,
     PHONE_WIDTHS,
+    RASTER_EMBED_MAX_SIZE,
     ROOT,
     SECTIONS,
     generate_assets,
@@ -223,6 +224,8 @@ class ProfileRenderingTests(unittest.TestCase):
         item = next(card for card in load_profile()["current"] if card["title"] == "CriptoEscape")
         with Image.open(ROOT / item["logo"]) as icon:
             self.assertEqual(icon.width, icon.height)
+            self.assertGreaterEqual(icon.width, 2 * item["logo_width"])
+            self.assertLessEqual(icon.width, RASTER_EMBED_MAX_SIZE)
         for layout in (*BREAKPOINTS, "small"):
             svg = ET.fromstring(project_row([item], layout, "dark", featured=False)[0])
             logo = svg.find("{*}image")
