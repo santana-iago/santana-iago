@@ -5,7 +5,7 @@ The MIT License in this repository applies only to the original code, generated 
 | Asset | Owner / project | Public source | Local file | Modifications |
 |---|---|---|---|---|
 | iT.EAM mark | iT.EAM | https://it-eam.com/it-favicon.svg | `assets/brands/iteam-symbol.svg` | Official vector icon, unmodified |
-| CriptoEscape door and footprints | CriptoEscape | [Original artwork](assets/illustrations/criptoescape-door.png) | `assets/illustrations/criptoescape-icon.png` | Full artwork scaled proportionally on a 44 × 44 px tile with a separate dark background |
+| CriptoEscape door and footprints | CriptoEscape | [Original artwork](assets/illustrations/criptoescape-door.png) | `assets/illustrations/criptoescape-icon.png` | Original transparent artwork scaled proportionally. The door is 44 px tall and the footprints extend 17 px below it. |
 | UFCIMG LinkedIn avatar | UFCIMG | https://pt.linkedin.com/posts/centro-federal-de-educa%C3%A7%C3%A3o-tecnol%C3%B3gica-de-minas-gerais_o-minist%C3%A9rio-da-educa%C3%A7%C3%A3o-mec-nomeou-os-activity-7526330680612552704-ZYC9 | `assets/brands/ufcimg.svg` | Original square image embedded in SVG |
 | HackatOhm emblem | UFCIMG | https://www.eng-eletrica.bh.cefetmg.br/wp-content/uploads/sites/191/2026/10/hackatohm-2026-emblema.png | `assets/brands/hackatohm.svg` | Resized proportionally and placed on a dark background for contrast |
 | TMB Scan mark | TMB Scan project | Project-provided asset | `assets/brands/tmb-scan.svg` | No structural modification |

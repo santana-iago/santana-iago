@@ -63,11 +63,9 @@ current:
     built around hands-on challenges.
   generated_name: current-criptoescape
   logo: assets/illustrations/criptoescape-icon.png
-  logo_background: "#ffedc2"
-  logo_background_dark: "#242c36"
-  logo_padding: 2
   logo_width: 44
   logo_height: 44
+  logo_overhang: 17
   url: https://criptoescape.com
 - title: Post-Quantum Cryptography Undergraduate Research
   generated_name: current-0

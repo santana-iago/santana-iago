@@ -186,20 +186,14 @@ def add_image(parts: list[str], x: float, y: float, width: float, height: float,
 def add_project_logo(
     parts: list[str], item: dict[str, Any], theme: str, *, mobile: bool = False, x: float = 0, y: float = 0
 ) -> None:
-    """Center each mark beside the heading, regardless of the artwork's aspect ratio."""
+    """Align the main mark with its peers and let details extend below it."""
     width, height = item["logo_width"], item["logo_height"]
     if mobile:
         width = item.get("logo_width_mobile", min(width, 48))
         height = item.get("logo_height_mobile", min(height, 44))
     center_y = 32 if mobile else 38
     left, top = x + CARD_ICON_CENTER_X - width / 2, y + center_y - height / 2
-    background = item.get(f"logo_background_{theme}", item.get("logo_background"))
-    if background:
-        parts.append(f'<rect x="{left}" y="{top}" width="{width}" height="{height}" '
-                     f'rx="{min(width, height)/6:.2f}" fill="{esc(background)}"/>')
-    padding = item.get("logo_padding", 0)
-    add_image(parts, left + padding, top + padding, width - 2 * padding, height - 2 * padding,
-              item["logo"], theme)
+    add_image(parts, left, top, width, height + item.get("logo_overhang", 0), item["logo"], theme)
 
 
 def add_line(parts: list[str], x1: float, y1: float, x2: float, y2: float, soft: bool = False) -> None:
@@ -345,7 +339,7 @@ def mobile_project_row(item: dict[str, Any], theme: str, width: int = MOBILE_WID
     category_lines = wrap_words(item["category"], (width - 2 * left) // 8)
     description_lines = wrap_description(item["description"], (width - 2 * left) // 8)
     title_y = 37 if len(title_lines) == 1 else 28
-    category_y = max(69, title_y + 20 * (len(title_lines) - 1) + 21)
+    category_y = max(69 + item.get("logo_overhang", 0), title_y + 20 * (len(title_lines) - 1) + 21)
     description_y = category_y + 14 * (len(category_lines) - 1) + 23
     bottom = description_y + 20 * (len(description_lines) - 1) + 18
     if small:
@@ -372,8 +366,9 @@ def project_row(items: list[dict[str, Any]], layout: str, theme: str, *, feature
 
     compact = layout == "compact"
     if compact:
+        overhang = max(item.get("logo_overhang", 0) for item in items)
         width = COMPACT_ROW_WIDTH // (3 if featured else 2)
-        title_x, title_y = (12, 78) if featured else (80, 26)
+        title_x, title_y = (12, 78 + overhang) if featured else (80, 26)
         title_limit, category_limit, body_limit = (21, 27, 23) if featured else (22, 34, 36)
         category_x = body_x = 12
     elif featured:
@@ -405,7 +400,7 @@ def project_row(items: list[dict[str, Any]], layout: str, theme: str, *, feature
         title_y -= 8
     category_y = title_y + 18 * (title_count - 1) + 23
     if compact and not featured:
-        category_y = max(70, category_y)
+        category_y = max(70 + overhang, category_y)
     desc_y = category_y + 14 * (max(map(len, categories)) - 1) + (28 if featured else 23)
     bottom = desc_y + 17 * (max(map(len, descriptions)) - 1) + 16
     if featured and not compact:
