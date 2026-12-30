@@ -47,8 +47,9 @@ featured:
   - Undergraduate Research
 - title: cybersecurity, defined.
   category: CYBERSECURITY CAREERS
-  description: Mapping cybersecurity roles by their responsibilities, with examples
-    from real job postings.
+  description: Designing a framework to help people explore cybersecurity careers,
+    grounded in industry research and real job postings.
+  description_max_chars: 42
   logo: assets/illustrations/cybersecurity-defined-tree.svg
   logo_width: 44
   logo_height: 44
@@ -95,14 +96,6 @@ current:
     across all UFCIMG campuses.
   generated_name: current-1
   logo: assets/brands/ufcimg.svg
-  logo_width: 44
-  logo_height: 44
-- title: INASIM Management System
-  category: FRONTEND · APPSEC
-  description: Built the frontend and implemented application security for an education
-    nonprofit’s management platform.
-  generated_name: current-6
-  logo: assets/brands/inasim.svg
   logo_width: 44
   logo_height: 44
 - title: Campus Parking System
@@ -160,3 +153,11 @@ current:
   logo_width: 68
   logo_height: 16
   url: https://custodioveiculos.com
+- title: INASIM Management System
+  category: FRONTEND · APPSEC
+  description: Built the frontend and implemented application security for an education
+    nonprofit’s management platform.
+  generated_name: current-6
+  logo: assets/brands/inasim.svg
+  logo_width: 44
+  logo_height: 44
