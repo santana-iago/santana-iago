@@ -51,11 +51,15 @@ def main() -> int:
     picture_names = ["hero", "featured-header", "current-header"]
     status_names = [f"status-{i}" for i, _ in enumerate(profile["status"])]
     picture_names += status_names
-    for name, theme in product(status_names, ("light", "dark")):
-        required.append(GENERATED / f"{name}-compact-{theme}.svg")
     picture_names += [f'contact-{item["label"].lower()}' for item in profile.get("contacts", [])]
-    picture_names += [f"featured-card-{i}" for i, _ in enumerate(profile.get("featured", []))]
-    picture_names += [item.get("generated_name", f"current-{i}") for i, item in enumerate(profile.get("current", []))]
+    projects = [f"featured-card-{i}" for i, _ in enumerate(profile.get("featured", []))]
+    projects += [item.get("generated_name", f"current-{i}") for i, item in enumerate(profile.get("current", []))]
+    if len(projects) != len(set(projects)):
+        error("Project cards must have unique file names")
+    picture_names += projects
+    compact_names = ["hero", "featured-header", "current-header"] + status_names + projects
+    for name, theme in product(compact_names, ("light", "dark")):
+        required.append(GENERATED / f"{name}-compact-{theme}.svg")
     if profile.get("certifications"):
         picture_names += ["certifications-header"] + [f"cert-{i}" for i, _ in enumerate(profile["certifications"])]
     if profile.get("statistics"):
@@ -94,7 +98,7 @@ def main() -> int:
         desktop = re.escape(f"./assets/generated/{name}-desktop-{theme}.svg{fragment}")
         mobile = re.escape(f"./assets/generated/{name}-mobile-{theme}.svg{fragment}")
         extra_source = ""
-        if name in status_names:
+        if name in compact_names:
             compact = re.escape(f"./assets/generated/{name}-compact-{theme}.svg{fragment}")
             extra_source = rf'<source media="\(min-width: \d+px\)" srcset="{compact}">'
         pattern = (

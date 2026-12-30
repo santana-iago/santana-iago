@@ -2,24 +2,23 @@ meta:
   name: Iago Santana
   username: santana-iago
   headline: Investigating threats. Solving real problems.
-  introduction: CTI, Threat Hunting, Detection Engineering, LLM Security research, and practical software.
+  introduction: Threat intelligence and LLM security research
 status:
-- label: WORKING
+- label: CURRENT ROLE
   value: CTI Analyst @ iT.EAM
   compact_width: 168
-- label: UNDERGRADUATE RESEARCHER
+- label: RESEARCH
   value: LLM Security @ UFCIMG
   compact_width: 186
-- label: GRADUATING
+- label: EDUCATION
   value: Computer Engineering @ UFCIMG
   compact_width: 234
-  url: https://www.cefetmg.br/
 contacts:
-- label: LINKEDIN
+- label: LinkedIn
   value: santana-iago
   url: https://www.linkedin.com/in/santana-iago/
   icon: assets/icons/linkedin.svg
-- label: EMAIL
+- label: Email
   value: iagoss949@gmail.com
   url: mailto:iagoss949@gmail.com
   icon: assets/icons/email.svg
@@ -27,41 +26,36 @@ featured:
 - title: CTI Analyst @ iT.EAM
   category: CTI · DETECTION ENGINEERING
   url: https://it-eam.com/
-  description: Building detections, hunting threats, and turning cyber threat intelligence
-    into practical security operations.
+  description: Turning threat intelligence into detections and threat hunts.
   logo: assets/brands/iteam-symbol.svg
   logo_width: 44
   logo_height: 44
   title_lines:
   - CTI Analyst
   - "@ iT.EAM"
-- title: LLM Security Undergraduate Research
-  category: AI SECURITY · LLM AGENTS
-  description: Researching attack surfaces, adversarial behavior, and safer design
-    for LLM-based agents.
+- title: LLM Security Research
+  category: UNDERGRADUATE RESEARCH · UFCIMG
+  description: Studying adversarial behavior and safer design for LLM agents.
   logo: assets/brands/ufcimg.svg
   logo_width: 44
   logo_height: 44
   title_lines:
   - LLM Security
-  - Undergraduate Research
+  - Research
 - title: cybersecurity, defined.
   category: CYBERSECURITY CAREERS
-  description: Designing a framework to help people explore cybersecurity careers,
-    grounded in industry research and real job postings.
-  description_max_chars: 42
+  description: A cybersecurity career framework based on industry research and real job postings.
   logo: assets/illustrations/cybersecurity-defined-tree.svg
   logo_width: 44
   logo_height: 44
-  url: https://cybersecurity-defined.pages.dev/
+  url: https://cybersecurity-defined.pages.dev/en/
   title_lines:
   - cybersecurity,
   - defined.
 current:
 - title: CriptoEscape
   category: CRYPTOGRAPHY EDUCATION
-  description: Teaching cryptography through an interactive escape-room platform
-    built around hands-on challenges.
+  description: Teaching cryptography through escape room challenges.
   generated_name: current-criptoescape
   logo: assets/illustrations/criptoescape-door.png
   logo_width: 44
@@ -70,8 +64,7 @@ current:
 - title: Post-Quantum Cryptography Undergraduate Research
   generated_name: current-0
   category: POST-QUANTUM RESEARCH
-  description: Explored post-quantum cryptography, practical attacks, and the
-    transition beyond classical public-key systems.
+  description: Studied the transition to post-quantum cryptography.
   logo: assets/brands/ufcimg.svg
   logo_width: 44
   logo_height: 44
@@ -80,8 +73,7 @@ current:
   - Undergraduate Research
 - title: HackatOhm 2026 Winner
   category: ELOGROUP CHALLENGE
-  description: Co-created Aptus, the winning solution for EloGroup’s challenge at UFCIMG’s
-    hackathon.
+  description: Led the team that won EloGroup’s HackatOhm challenge with Aptus.
   generated_name: current-aptus
   logo: assets/brands/hackatohm.svg
   logo_width: 44
@@ -92,53 +84,47 @@ current:
   - Controlled Chemicals
   - Management System
   category: FULL STACK · APPSEC
-  description: Built and secured the system for all chemistry labs. It was deployed
-    across all UFCIMG campuses.
+  description: Built and secured the system for managing controlled chemicals across all UFCIMG campuses.
   generated_name: current-1
   logo: assets/brands/ufcimg.svg
   logo_width: 44
   logo_height: 44
 - title: Campus Parking System
   category: APPLIED COMPUTER VISION
-  description: Built the parking management system for use across UFCIMG campuses using
-    computer vision.
+  description: Built a campus parking system using computer vision.
   generated_name: current-campus-parking
   logo: assets/brands/ufcimg.svg
   logo_width: 44
   logo_height: 44
 - title: Salamanca Pollen Recognition
   category: APPLIED COMPUTER VISION
-  description: Developed a neural network to classify pollen grains in microscopy images
-    with 100% accuracy as part of a research partnership with the Universidad de Salamanca.
+  description: Developed a pollen classifier in collaboration with the Universidad de Salamanca.
   generated_name: current-salamanca
   logo: assets/brands/usal-sello.png
   logo_width: 44
   logo_height: 44
   logo_width_mobile: 44
   logo_height_mobile: 44
-  description_max_lines: 5
-- title: Algorithms & Data Structures I
-  category: TEACHING ASSISTANT · UFCIMG
-  description: Selected through UFCIMG's program, teaching algorithms, complexity,
-    and data structures across languages.
-  generated_name: current-2
+- title: Teaching Assistant
+  category: ALGORITHMS · DATA STRUCTURES · PROGRAMMING
+  description: Helped UFCIMG students learn Python, data structures and algorithm analysis.
+  courses:
+  - Algorithms & Data Structures I
+  - Computer Programming I
+  generated_name: current-teaching
   logo: assets/brands/ufcimg.svg
   logo_width: 44
   logo_height: 44
-  title_lines_desktop:
-  - Algorithms & Data Structures I
-- title: Computer Programming I
-  category: TEACHING ASSISTANT · UFCIMG
-  description: Selected through UFCIMG's program, teaching programming fundamentals
-    and problem solving in Python.
-  generated_name: current-3
-  logo: assets/brands/ufcimg.svg
+- title: INASIM Management System
+  category: FRONTEND · APPSEC
+  description: Built the frontend and worked on application security for an education nonprofit.
+  generated_name: current-6
+  logo: assets/brands/inasim.svg
   logo_width: 44
   logo_height: 44
 - title: TMB Ecosystem
   category: DEVELOPER · TECHNICAL OWNER
-  description: Developed the full digital ecosystem and assessment platform that
-    power a fitness company’s daily operations.
+  description: Built Training Mind Body’s digital platform for fitness assessments and daily operations.
   generated_name: current-tmb-scan
   logo: assets/brands/tmb.svg
   logo_width: 68
@@ -146,18 +132,9 @@ current:
   url: https://trainingmindbody.com
 - title: Custódio Veículos
   category: AUTOMOTIVE SALES
-  description: Built a production platform for an automotive client to manage inventory,
-    marketplace listings, and sales.
+  description: Built a platform for vehicle inventory, listings and sales.
   generated_name: current-5
   logo: assets/brands/custodio-veiculos.svg
   logo_width: 68
   logo_height: 16
   url: https://custodioveiculos.com
-- title: INASIM Management System
-  category: FRONTEND · APPSEC
-  description: Built the frontend and implemented application security for an education
-    nonprofit’s management platform.
-  generated_name: current-6
-  logo: assets/brands/inasim.svg
-  logo_width: 44
-  logo_height: 44
