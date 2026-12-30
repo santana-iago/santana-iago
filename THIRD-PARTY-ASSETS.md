@@ -5,6 +5,7 @@ The MIT License in this repository applies only to the original code, generated 
 | Asset | Owner / project | Public source | Local file | Modifications |
 |---|---|---|---|---|
 | iT.EAM mark | iT.EAM | https://it-eam.com/it-favicon.svg | `assets/brands/iteam-symbol.svg` | Official vector icon, unmodified |
+| CriptoEscape app icon | CriptoEscape | https://criptoescape.com/icon.png?icon.3h86mhyg7g165.png | `assets/illustrations/criptoescape-icon.png` | Original square app icon shown on a rounded background |
 | UFCIMG LinkedIn avatar | UFCIMG | https://pt.linkedin.com/posts/centro-federal-de-educa%C3%A7%C3%A3o-tecnol%C3%B3gica-de-minas-gerais_o-minist%C3%A9rio-da-educa%C3%A7%C3%A3o-mec-nomeou-os-activity-7526330680612552704-ZYC9 | `assets/brands/ufcimg.svg` | Original square image embedded in SVG |
 | HackatOhm emblem | UFCIMG | https://www.eng-eletrica.bh.cefetmg.br/wp-content/uploads/sites/191/2026/10/hackatohm-2026-emblema.png | `assets/brands/hackatohm.svg` | Resized proportionally and placed on a dark background for contrast |
 | TMB Scan mark | TMB Scan project | Project-provided asset | `assets/brands/tmb-scan.svg` | No structural modification |
@@ -16,8 +17,6 @@ The MIT License in this repository applies only to the original code, generated 
 | GitHub mark | GitHub | Established brand asset | `assets/icons/github.svg` | Local copy; no structural modification |
 | Email icon | Open-source interface icon | Local source from the previous profile package | `assets/icons/email.svg` | Local copy |
 
-Last reviewed: 2026-11-16.
-
 ## Theme adaptation
 
-All displayed brand assets are stored as SVG files. Where a dark-mode adaptation is necessary, the repository includes a paired `-dark.svg` variant selected by the generated parent SVG through `prefers-color-scheme`. The surrounding background remains transparent.
+The profile embeds SVG and PNG assets. The generator selects the matching version of each mark for the card's light or dark palette. Artwork keeps its original proportions.

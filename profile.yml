@@ -62,7 +62,8 @@ current:
   description: Teaching cryptography through an interactive escape-room platform
     built around hands-on challenges.
   generated_name: current-criptoescape
-  logo: assets/illustrations/criptoescape-door.png
+  logo: assets/illustrations/criptoescape-icon.png
+  logo_background: "#ffedc2"
   logo_width: 44
   logo_height: 44
   url: https://criptoescape.com

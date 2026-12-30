@@ -192,8 +192,11 @@ def add_project_logo(
         width = item.get("logo_width_mobile", min(width, 48))
         height = item.get("logo_height_mobile", min(height, 44))
     center_y = 32 if mobile else 38
-    add_image(parts, x + CARD_ICON_CENTER_X - width / 2, y + center_y - height / 2,
-              width, height, item["logo"], theme)
+    left, top = x + CARD_ICON_CENTER_X - width / 2, y + center_y - height / 2
+    if item.get("logo_background"):
+        parts.append(f'<rect x="{left}" y="{top}" width="{width}" height="{height}" '
+                     f'rx="{min(width, height)/6:.2f}" fill="{esc(item["logo_background"])}"/>')
+    add_image(parts, left, top, width, height, item["logo"], theme)
 
 
 def add_line(parts: list[str], x1: float, y1: float, x2: float, y2: float, soft: bool = False) -> None:
@@ -267,7 +270,7 @@ def generate_hero(profile: dict[str, Any], mobile: bool, theme: str, *, compact:
     bottom_y = copy_y + 18 * (len(copy_lines) - 1) + 22
     parts = svg_open(width, bottom_y + 9, theme)
     if compact:
-        parts.append('<style>.hero-headline{font-size:24px}</style>')
+        parts.append('<style>.hero-headline{font-size:22px}</style>')
     add_line(parts, 2, 8, width - 2, 8)
     add_multiline(parts, 5, headline_y, headline_lines, "hero-headline", 34)
     add_multiline(parts, 4, copy_y, copy_lines, "hero-copy", 18)
@@ -333,7 +336,7 @@ def mobile_project_row(item: dict[str, Any], theme: str, width: int = MOBILE_WID
     parts: list[str] = []
     left = 10 if small else 16
     title_x = 68 if small else 76
-    title_limit = 17 if small else 24 if width == MOBILE_WIDTH else 30
+    title_limit = 17 if small else 25 if width == MOBILE_WIDTH else 30
     titles = item.get("title_lines") or [item["title"]]
     title_lines = [line for title in titles for line in wrap_words(title, title_limit)]
     category_lines = wrap_words(item["category"], (width - 2 * left) // 8)
@@ -368,7 +371,7 @@ def project_row(items: list[dict[str, Any]], layout: str, theme: str, *, feature
     if compact:
         width = COMPACT_ROW_WIDTH // (3 if featured else 2)
         title_x, title_y = (12, 78) if featured else (80, 26)
-        title_limit, category_limit, body_limit = (21, 22, 23) if featured else (22, 34, 36)
+        title_limit, category_limit, body_limit = (21, 27, 23) if featured else (22, 34, 36)
         category_x = body_x = 12
     elif featured:
         width = STATUS_DESKTOP_WIDTH
@@ -395,6 +398,8 @@ def project_row(items: list[dict[str, Any]], layout: str, theme: str, *, feature
             categories.append(wrap_words(label, category_limit))
         descriptions.append(wrap_description(item["description"], body_limit))
     title_count = max(map(len, titles))
+    if not featured and not compact and title_count > 1:
+        title_y -= 8
     category_y = title_y + 18 * (title_count - 1) + 23
     if compact and not featured:
         category_y = max(70, category_y)
@@ -406,8 +411,10 @@ def project_row(items: list[dict[str, Any]], layout: str, theme: str, *, feature
     cards = []
     for index, item in enumerate(items):
         parts = svg_open(width, height, theme)
+        if compact and featured:
+            parts.append('<style>.category{font-size:9px;letter-spacing:.5px}</style>')
         add_project_logo(parts, item, theme, y=-5 if compact else 0)
-        baseline = title_y - (8 if not featured and not compact and len(titles[index]) > 1 else 0)
+        baseline = title_y + 9 * (title_count - len(titles[index]))
         add_multiline(parts, title_x, baseline, titles[index], "ui title" if featured else "ui current-title", 18)
         add_multiline(parts, category_x, category_y, categories[index], "category", 14)
         add_multiline(parts, body_x, desc_y, descriptions[index], "ui description", 17)
@@ -457,21 +464,24 @@ def generate_header(title: str, layout: str, theme: str) -> str:
 
 
 def responsive_picture(name: str, alt: str, url: str | None = None, *, lang: str = "en") -> str:
-    # A single picture keeps non-interactive cards out of the link list. Use
-    # compact media syntax: GitHub rewrites its space-separated theme markers
-    # in manual theme mode, discarding any accompanying width condition.
+    # GitHub replaces the entire media query for manual themes. Give the
+    # opposite theme a zero-size source, leaving all width queries intact.
     base = f"./assets/generated/{name}"
-    sources = []
-    for layout, minimum in BREAKPOINTS.items():
-        query = f"(min-width: {minimum}px)"
-        sources.append(f'<source media="{query} and (prefers-color-scheme:dark)" srcset="{base}-{layout}-dark.svg">')
-        sources.append(f'<source media="{query}" srcset="{base}-{layout}-light.svg">')
-    picture = (
-        f'<picture>{"".join(sources)}'
-        f'<source media="(prefers-color-scheme:dark)" srcset="{base}-small-dark.svg">'
-        f'<img src="{base}-small-light.svg" alt="{esc(alt)}" lang="{esc(lang)}"></picture>'
-    )
-    return f'<a href="{esc(url)}">{picture}</a>' if url else picture
+    empty = "./assets/empty.svg"
+    pictures = []
+    for theme, opposite in (("light", "dark"), ("dark", "light")):
+        sources = [f'<source media="(prefers-color-scheme: {opposite})" srcset="{empty}">']
+        for layout, minimum in BREAKPOINTS.items():
+            sources.append(f'<source media="(min-width: {minimum}px)" srcset="{base}-{layout}-{theme}.svg">')
+        # Only one fallback and one accessible name, even without picture support.
+        if theme == "light":
+            image = f'<img src="{base}-small-light.svg" alt="{esc(alt)}" lang="{esc(lang)}">'
+        else:
+            sources.append(f'<source srcset="{base}-small-dark.svg">')
+            image = f'<img src="{empty}" alt="">'
+        pictures.append(f'<picture>{"".join(sources)}{image}</picture>')
+    pair = "".join(pictures)
+    return f'<a href="{esc(url)}">{pair}</a>' if url else pair
 
 
 def project_name(section: str, item: dict[str, Any], index: int) -> str:
@@ -498,7 +508,7 @@ def generate_readme(profile: dict[str, Any], assets: dict[str, str] | None = Non
                            f'{contact_label(item)} — {item["value"]}', item["url"])
         for item in profile["contacts"]
     ]
-    lines += ['<div align="center">' + "".join(status) + '</div>', '</div>', '',
+    lines += ['<div align="center">' + "".join(status) + '</div>', '</div>', '', '<br>', '',
               '<p align="center">' + "&#8194;".join(contacts) + '</p>', '']
 
     for section, heading, columns in SECTIONS:

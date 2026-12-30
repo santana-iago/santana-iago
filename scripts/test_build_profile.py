@@ -7,11 +7,14 @@ import re
 import unittest
 import xml.etree.ElementTree as ET
 
+from PIL import Image
+
 from build_profile import (
     generate_contact_card,
     BREAKPOINTS,
     THEMES,
     PHONE_WIDTHS,
+    ROOT,
     SECTIONS,
     generate_assets,
     project_row,
@@ -95,11 +98,27 @@ class ProfileRenderingTests(unittest.TestCase):
     def test_picture_defaults_to_small_phone_and_orders_breakpoints(self):
         markup = responsive_picture("current-0", "Project")
         widths = [int(w) for w in re.findall(r"min-width: (\d+)px", markup)]
-        self.assertEqual(widths, sorted(list(BREAKPOINTS.values()) * 2, reverse=True))
+        self.assertEqual(widths, list(BREAKPOINTS.values()) * 2)
         self.assertIn('<img src="./assets/generated/current-0-small-light.svg"', markup)
         for layout in (*BREAKPOINTS, "small"):
             for theme in THEMES:
                 self.assertIn(f'current-0-{layout}-{theme}.svg', markup)
+
+    def test_manual_theme_selection_cannot_discard_the_width_queries(self):
+        pair = responsive_picture("hero", "Introduction")
+        pictures = re.findall(r"<picture>(.*?)</picture>", pair)
+        self.assertEqual(len(pictures), 2)
+        for picture, theme, opposite in zip(pictures, ("light", "dark"), ("dark", "light"), strict=True):
+            self.assertTrue(picture.startswith(
+                f'<source media="(prefers-color-scheme: {opposite})" srcset="./assets/empty.svg">'
+            ))
+            self.assertEqual(picture.count("prefers-color-scheme"), 1)
+            for layout, minimum in BREAKPOINTS.items():
+                self.assertIn(f'media="(min-width: {minimum}px)" srcset="./assets/generated/hero-{layout}-{theme}.svg"', picture)
+        self.assertEqual(pair.count('alt="Introduction"'), 1)
+        self.assertEqual(pair.count('<img src="./assets/empty.svg" alt="">'), 1)
+        placeholder = ET.parse(ROOT / "assets/empty.svg").getroot()
+        self.assertEqual((placeholder.get("width"), placeholder.get("height")), ("0", "0"))
 
     def test_picture_only_links_to_a_page_when_a_destination_is_configured(self):
         self.assertNotIn("<a ", responsive_picture("current-0", "Project"))
@@ -199,6 +218,15 @@ class ProfileRenderingTests(unittest.TestCase):
                 self.assertEqual(svg[1].attrib["class"], "surface")
                 self.assertIn(f".surface{{fill:{color}}}", svg[0].text)
                 self.assertNotIn("prefers-color-scheme", svg[0].text)
+
+    def test_criptoescape_uses_the_square_app_icon(self):
+        item = next(card for card in load_profile()["current"] if card["title"] == "CriptoEscape")
+        with Image.open(ROOT / item["logo"]) as icon:
+            self.assertEqual(icon.width, icon.height)
+        for layout in (*BREAKPOINTS, "small"):
+            svg = ET.fromstring(project_row([item], layout, "dark", featured=False)[0])
+            logo = svg.find("{*}image")
+            self.assertEqual((logo.get("width"), logo.get("height")), ("44", "44"))
 
     def test_mobile_project_shows_full_description(self):
         profile = load_profile()

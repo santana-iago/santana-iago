@@ -19,6 +19,8 @@ The generator writes the README, SVGs under `assets/generated/`, four PNG previe
 
 The three phone and tablet sizes use a single column. Two desktop sizes keep the featured projects in threes and Other work in pairs. The width limits in `scripts/build_profile.py` account for GitHub’s sidebar and README padding. The hero uses a Georgia-style serif. Other type comes from system UI and monospace fonts.
 
-Each picture serves one fixed-palette SVG for the selected width and browser color preference. The browser preference can differ from a manual GitHub theme. Clients without picture support get the small light image. Keep the width queries separate from GitHub's theme-only syntax. Combining them with the spaced GitHub theme marker can cause GitHub to discard the width condition.
+Each card has two picture elements and one accessible name. The first source of each picture selects a zero-size SVG when the other theme is active. GitHub can replace that theme query when a user picks a theme manually. The remaining sources select the width independently. Keep the space after the colon in each theme query so GitHub recognizes it. Each SVG has a fixed palette, including its background and any theme-specific logos.
+
+Clients without picture support get one small light card. Test both themes with the opposite system setting as well as automatic mode. Check that exactly one image per card has a nonzero width and that the page has one link per configured destination.
 
 See [accessibility checks](ACCESSIBILITY.md) before publishing layout changes. The optional statistics workflow is separate from the profile build.

@@ -43,7 +43,7 @@ def main() -> int:
             if url and urlparse(url).scheme not in {"http", "https", "mailto"}:
                 error(f"Unsupported URL scheme: {url}")
 
-    required = [ROOT / "README.md"]
+    required = [ROOT / "README.md", ROOT / "assets/empty.svg"]
     for theme in ("light", "dark"):
         required += [
             ROOT / f"docs/preview-desktop-{theme}.png",
@@ -89,7 +89,7 @@ def main() -> int:
     references = re.findall(r'(?:src|srcset)="\./assets/generated/([^"]+)"', readme)
     if sorted(references) != sorted(assets):
         error("Expected one README reference per generated image")
-    if re.search(r'<a href="#|<img [^>]*alt=""', readme):
+    if re.search(r'<a href="#|<img src="\./assets/generated/[^"]+" alt=""', readme):
         error("Empty link destination or image alternative")
 
     legacy = [p for p in (ROOT / "assets").glob("generated-v*") if p.is_dir()]
